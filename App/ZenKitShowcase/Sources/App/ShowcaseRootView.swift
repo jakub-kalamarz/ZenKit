@@ -4,8 +4,17 @@ import ZenKit
 struct ShowcaseRootView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    // `-showcaseScreen <id>` launch argument opens one screen directly (used by scripts/record_gifs.sh).
+    private let launchScreenID = UserDefaults.standard.string(forKey: "showcaseScreen").flatMap(ShowcaseScreenID.init)
+
     var body: some View {
-        if horizontalSizeClass == .regular {
+        if let launchScreenID {
+            NavigationStack {
+                ShowcaseDestination(screenID: launchScreenID)
+            }
+            .background(Color.zenBackground)
+            .tint(Color.zenPrimary)
+        } else if horizontalSizeClass == .regular {
             ShowcaseSidebarLayout()
         } else {
             ShowcaseListLayout()
@@ -258,6 +267,18 @@ struct ShowcaseDestination: View {
             TableShowcaseScreen()
         case .globe:
             GlobeShowcaseScreen()
+        case .rangeInputs:
+            RangeInputsShowcaseScreen()
+        case .toast:
+            ToastShowcaseScreen()
+        case .callout:
+            CalloutShowcaseScreen()
+        case .subscription:
+            SubscriptionShowcaseScreen()
+        case .charts:
+            ChartsShowcaseScreen()
+        case .metricsTable:
+            MetricsTableShowcaseScreen()
         }
     }
 }

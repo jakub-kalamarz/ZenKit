@@ -3,6 +3,7 @@ import SwiftUI
 public struct ZenProgressBar: View {
     public let progress: Double
     public let tint: Color?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(progress: Double, tint: Color? = nil) {
         self.progress = min(max(progress, 0), 1)
@@ -27,6 +28,7 @@ public struct ZenProgressBar: View {
             }
         }
         .frame(height: 8)
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: progress)
         .accessibilityValue(Text("\(Int(progress * 100)) percent"))
     }
 }

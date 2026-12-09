@@ -40,7 +40,7 @@ Default answer contract:
 - Prefer `ZenScreen` for new screens.
 - Prefer `ZenScreen(containerStyle: .list, ...)` over deprecated `ZenListScreen`.
 - Prefer `ZenField` + input primitives for labeled forms.
-- Prefer `ZenCard`, `ZenSection`, `ZenFieldSection`, and `ZenSettingGroup` over ad hoc container stacks when one of them matches the information hierarchy.
+- Prefer `ZenCard`, `ZenSection`, `ZenFieldSection`, and `ZenSettingGroup` over ad hoc container stacks when one of them matches the information hierarchy. Keep one surface layer: don't nest cards or other bordered surfaces inside a `ZenCard`.
 - Prefer existing variants, sizes, and helper subprimitives over custom styling.
 - Do not build new grouped surfaces on top of native `SwiftUI.Section` unless system behavior is explicitly required.
 

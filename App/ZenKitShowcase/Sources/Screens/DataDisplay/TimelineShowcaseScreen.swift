@@ -5,7 +5,7 @@ struct TimelineShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Timeline") {
             // Basic feed example: mirrors the previous activity-log use case.
-            ZenCard(title: "Activity Feed", subtitle: "Simple updates built from the structural primitives") {
+            ShowcaseGroup(title: "Activity Feed", subtitle: "Simple updates built from the structural primitives") {
                 ZenTimeline {
                     activityItem(
                         iconSystemName: "plus.circle.fill",
@@ -46,7 +46,7 @@ struct TimelineShowcaseScreen: View {
             }
 
             // Advanced example: pipeline-like composition with custom indicators and card-like content.
-            ZenCard(title: "Pipeline Layout", subtitle: "Custom indicators, badges, and richer step content") {
+            ShowcaseGroup(title: "Pipeline Layout", subtitle: "Custom indicators, badges, and richer step content") {
                 ZenTimeline {
                     pipelineItem(
                         step: "1",

@@ -7,7 +7,7 @@ struct SheetShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Sheet") {
-            ZenCard(
+            ShowcaseGroup(
                 title: "Sheet",
                 subtitle: "The sheet uses a detent selected for its content."
             ) {

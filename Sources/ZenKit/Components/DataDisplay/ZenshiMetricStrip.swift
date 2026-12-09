@@ -50,6 +50,7 @@ public enum ZenMetricStripLayout: Equatable {
 }
 
 public struct ZenMetricStrip: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public static let iconBadgeSize: CGFloat = 28
     public static let iconBadgeIconSize: CGFloat = 18
     public static let compactIconBadgeSize: CGFloat = 24
@@ -241,6 +242,8 @@ public struct ZenMetricStrip: View {
             .foregroundStyle(value.tint ?? Color.zenTextPrimary)
             .lineLimit(1)
             .minimumScaleFactor(minimumScaleFactor)
+            .contentTransition(.numericText())
+            .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: value.value)
     }
 
     @ViewBuilder

@@ -12,7 +12,7 @@ struct PageIndicatorShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Page Indicator") {
-            ZenCard(title: "Interactive", subtitle: "Tap or drag the indicator to scrub explicit page state") {
+            ShowcaseGroup(title: "Interactive", subtitle: "Tap or drag the indicator to scrub explicit page state") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenPageIndicator(pageCount: 4, currentPage: $onboardingPage)
 
@@ -45,7 +45,7 @@ struct PageIndicatorShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Paged Scroll", subtitle: "Swipe cards or drag the indicator to move the pager") {
+            ShowcaseGroup(title: "Paged Scroll", subtitle: "Swipe cards or drag the indicator to move the pager") {
                 pagingDemo(
                     pages: onboardingPages,
                     currentPage: binding(for: $onboardingScrollPage),
@@ -56,7 +56,7 @@ struct PageIndicatorShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Custom Tint", subtitle: "Same interaction model with a branded palette") {
+            ShowcaseGroup(title: "Custom Tint", subtitle: "Same interaction model with a branded palette") {
                 pagingDemo(
                     pages: galleryPages,
                     currentPage: binding(for: $customScrollPage),
@@ -67,7 +67,7 @@ struct PageIndicatorShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "6 Pages", subtitle: "Manual indicator keeps the same draggable capsule styling") {
+            ShowcaseGroup(title: "6 Pages", subtitle: "Manual indicator keeps the same draggable capsule styling") {
                 ZenPageIndicator(pageCount: 6, currentPage: $galleryPage)
                     .frame(maxWidth: .infinity, alignment: .center)
             }

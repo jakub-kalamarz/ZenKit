@@ -8,6 +8,7 @@ public struct ZenPickerRow<Option: Hashable & Sendable, OptionLabel: View>: View
     @Binding private var selection: Option
     private let options: [Option]
     private let optionLabel: (Option) -> OptionLabel
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(
         title: LocalizedStringKey,
@@ -34,6 +35,8 @@ public struct ZenPickerRow<Option: Hashable & Sendable, OptionLabel: View>: View
         Menu {
             ForEach(options, id: \.self) { option in
                 Button {
+                    guard selection != option else { return }
+                    ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
                     selection = option
                 } label: {
                     optionLabel(option)
@@ -48,9 +51,12 @@ public struct ZenPickerRow<Option: Hashable & Sendable, OptionLabel: View>: View
             ) {
                 HStack(spacing: ZenSpacing.xSmall) {
                     optionLabel(selection)
+                        .id(selection)
+                        .transition(.opacity)
                     ZenIcon(icon: .chevronUpChevronDown, size: 11)
                 }
             }
+            .animation(.zenQuick, value: selection)
         }
     }
 }

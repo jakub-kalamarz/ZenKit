@@ -17,6 +17,7 @@ Use this matrix to narrow choices before opening the full component catalog.
 - Settings group: `ZenSettingGroup`
 - Modal sheet body with footer: `ZenSheetContainer`
 - Collapsible content: `ZenDisclosure`
+- One surface layer per area: never put a surface (`ZenCard`, `ZenSection`, `ZenSelectCard`, `ZenAlert`, `ZenCallout`, `ZenCodeBlock`, `ZenStatTile`, chart cards) inside another `ZenCard`. Group with a plain heading instead. `ZenSection` is the screen's surface when standalone and switches to the muted tone only when nested in a card.
 
 ## Actions
 

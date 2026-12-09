@@ -4,7 +4,7 @@ import ZenKit
 struct LinkShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Link") {
-            ZenCard(title: "Variants", subtitle: "Inline, current, and plain") {
+            ShowcaseGroup(title: "Variants", subtitle: "Inline, current, and plain") {
                 VStack(alignment: .leading, spacing: ZenSpacing.medium) {
                     ZenLink("Inline link", variant: .inline, action: {})
                     ZenLink("Current page", variant: .current, action: {})
@@ -12,7 +12,7 @@ struct LinkShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "With URL", subtitle: "Opens in Safari") {
+            ShowcaseGroup(title: "With URL", subtitle: "Opens in Safari") {
                 ZenLink("Visit Example", url: URL(string: "https://example.com")!)
             }
         }

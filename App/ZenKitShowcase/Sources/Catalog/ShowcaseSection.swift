@@ -39,7 +39,8 @@ struct ShowcaseSection: Identifiable, Equatable {
                 .init(id: "sensitive-input", title: "Sensitive Input", screenID: .sensitiveInput),
                 .init(id: "input-group", title: "Input Group", screenID: .inputGroup),
                 .init(id: "autocomplete", title: "Autocomplete", screenID: .autocomplete),
-                .init(id: "combobox", title: "Combobox", screenID: .combobox)
+                .init(id: "combobox", title: "Combobox", screenID: .combobox),
+                .init(id: "range-inputs", title: "Ranges & Steppers", screenID: .rangeInputs)
             ]
         ),
         .init(
@@ -52,7 +53,9 @@ struct ShowcaseSection: Identifiable, Equatable {
                 .init(id: "skeleton", title: "Skeleton", screenID: .skeleton),
                 .init(id: "empty-state", title: "Empty State", screenID: .emptyState),
                 .init(id: "popover", title: "Popover", screenID: .popover),
-                .init(id: "tooltip", title: "Tooltip", screenID: .tooltip)
+                .init(id: "tooltip", title: "Tooltip", screenID: .tooltip),
+                .init(id: "toast", title: "Toast", screenID: .toast),
+                .init(id: "callout", title: "Callout & Progress", screenID: .callout)
             ]
         ),
         .init(
@@ -82,7 +85,8 @@ struct ShowcaseSection: Identifiable, Equatable {
                 .init(id: "disclosure", title: "Disclosure", screenID: .disclosure),
                 .init(id: "sheet", title: "Sheet", screenID: .sheet),
                 .init(id: "layer-card", title: "Layer Card", screenID: .layerCard),
-                .init(id: "grid", title: "Grid", screenID: .grid)
+                .init(id: "grid", title: "Grid", screenID: .grid),
+                .init(id: "subscription", title: "Subscription & Rows", screenID: .subscription)
             ]
         ),
         .init(
@@ -103,7 +107,9 @@ struct ShowcaseSection: Identifiable, Equatable {
                 .init(id: "clipboard-text", title: "Clipboard Text", screenID: .clipboardText),
                 .init(id: "code-block", title: "Code Block", screenID: .codeBlock),
                 .init(id: "table", title: "Table", screenID: .table),
-                .init(id: "globe", title: "Globe", screenID: .globe)
+                .init(id: "globe", title: "Globe", screenID: .globe),
+                .init(id: "charts", title: "Charts", screenID: .charts),
+                .init(id: "metrics-table", title: "Metrics Table", screenID: .metricsTable)
             ]
         )
     ]

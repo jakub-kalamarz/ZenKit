@@ -28,7 +28,7 @@ struct SidebarShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Sidebar") {
-            ZenCard(title: "Flat Items", subtitle: "Simple sidebar with flat item list") {
+            ShowcaseGroup(title: "Flat Items", subtitle: "Simple sidebar with flat item list") {
                 HStack(spacing: 0) {
                     ZenSidebar(
                         items: [
@@ -59,7 +59,7 @@ struct SidebarShowcaseScreen: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
 
-            ZenCard(title: "Groups + Header/Footer", subtitle: "Sidebar with labeled groups, header, and footer") {
+            ShowcaseGroup(title: "Groups + Header/Footer", subtitle: "Sidebar with labeled groups, header, and footer") {
                 HStack(spacing: 0) {
                     ZenSidebar(
                         groups: sampleGroups,

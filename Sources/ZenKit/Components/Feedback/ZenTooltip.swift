@@ -3,6 +3,7 @@ import SwiftUI
 public struct ZenTooltip<Trigger: View>: View {
     private let text: String
     private let trigger: Trigger
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
     @State private var isShowing = false
 
     public init(
@@ -21,6 +22,7 @@ public struct ZenTooltip<Trigger: View>: View {
             .help(text)
             #else
             .onLongPressGesture(minimumDuration: 0.5) {
+                ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
                 isShowing = true
             }
             .popover(isPresented: $isShowing) {

@@ -4,7 +4,7 @@ import ZenKit
 struct SpinnerShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Spinner") {
-            ZenCard(title: "Sizes", subtitle: "Small, medium, and large") {
+            ShowcaseGroup(title: "Sizes", subtitle: "Small, medium, and large") {
                 HStack(spacing: ZenSpacing.large) {
                     ZenSpinner(size: .small)
                     ZenSpinner(size: .medium)
@@ -12,7 +12,7 @@ struct SpinnerShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Tints", subtitle: "Custom and muted tints") {
+            ShowcaseGroup(title: "Tints", subtitle: "Custom and muted tints") {
                 HStack(spacing: ZenSpacing.large) {
                     ZenSpinner()
                     ZenSpinner(tint: .zenTextMuted)
@@ -21,14 +21,14 @@ struct SpinnerShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Track", subtitle: "With and without track ring") {
+            ShowcaseGroup(title: "Track", subtitle: "With and without track ring") {
                 HStack(spacing: ZenSpacing.large) {
                     ZenSpinner(size: .large, showsTrack: true)
                     ZenSpinner(size: .large, showsTrack: false)
                 }
             }
 
-            ZenCard(title: "Loading View", subtitle: "Full loading state with title and message") {
+            ShowcaseGroup(title: "Loading View", subtitle: "Full loading state with title and message") {
                 ZenLoading(title: "Preparing your session", message: "Restoring your secure session.")
                     .frame(height: 160)
             }

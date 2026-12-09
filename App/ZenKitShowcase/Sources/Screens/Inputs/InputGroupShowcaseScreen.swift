@@ -7,7 +7,7 @@ struct InputGroupShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Input Group") {
-            ZenCard(title: "Leading Addon", subtitle: "Text prefix before input") {
+            ShowcaseGroup(title: "Leading Addon", subtitle: "Text prefix before input") {
                 ZenInputGroup(text: $url, placeholder: "example.com") {
                     Text("https://")
                         .font(.zenBody2)
@@ -18,7 +18,7 @@ struct InputGroupShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Trailing Addon", subtitle: "Button after input") {
+            ShowcaseGroup(title: "Trailing Addon", subtitle: "Button after input") {
                 ZenInputGroup(text: $amount, placeholder: "0.00") {
                     Text("$")
                         .font(.zenBody)

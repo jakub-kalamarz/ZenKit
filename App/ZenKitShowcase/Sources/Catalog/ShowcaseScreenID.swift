@@ -22,6 +22,7 @@ enum ShowcaseScreenID: String, Equatable {
     case inputGroup
     case autocomplete
     case combobox
+    case rangeInputs
     // Feedback
     case spinner
     case statusBanner
@@ -30,6 +31,8 @@ enum ShowcaseScreenID: String, Equatable {
     case alert
     case popover
     case tooltip
+    case toast
+    case callout
     // Navigation
     case navigationRow
     case menu
@@ -50,6 +53,7 @@ enum ShowcaseScreenID: String, Equatable {
     case sheet
     case layerCard
     case grid
+    case subscription
     // Data Display
     case badge
     case progressBar
@@ -66,4 +70,6 @@ enum ShowcaseScreenID: String, Equatable {
     case codeBlock
     case table
     case globe
+    case charts
+    case metricsTable
 }

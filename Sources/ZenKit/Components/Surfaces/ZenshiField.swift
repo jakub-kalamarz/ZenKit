@@ -50,6 +50,7 @@ public struct ZenField<Content: View>: View {
     private let message: LocalizedStringKey?
     private let state: ZenControlState
     private let content: () -> Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         label: LocalizedStringKey? = nil,
@@ -75,8 +76,11 @@ public struct ZenField<Content: View>: View {
 
             if let message {
                 ZenFieldMessage(message, state: state)
+                    .transition(.opacity.combined(with: .offset(y: -4)))
             }
         }
+        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: message != nil)
+        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: state)
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(state == .disabled ? 0.7 : 1)
     }

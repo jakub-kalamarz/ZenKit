@@ -36,6 +36,21 @@ let project = Project(
             dependencies: [
                 .target(name: "ZenKitShowcase")
             ]
+        ),
+        // Drives showcase screens while scripts/record_gifs.sh records the simulator.
+        .target(
+            name: "ZenKitShowcaseUITests",
+            destinations: .iOS,
+            product: .uiTests,
+            bundleId: "dev.zenshi.ZenKitShowcaseUITests",
+            deploymentTargets: .iOS("17.0"),
+            infoPlist: .default,
+            buildableFolders: [
+                "App/ZenKitShowcase/UITests"
+            ],
+            dependencies: [
+                .target(name: "ZenKitShowcase")
+            ]
         )
     ]
 )

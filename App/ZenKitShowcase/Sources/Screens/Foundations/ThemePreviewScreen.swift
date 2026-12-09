@@ -4,7 +4,7 @@ import ZenKit
 struct ThemePreviewScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Theme") {
-            ZenCard(
+            ShowcaseGroup(
                 title: "Active Theme",
                 subtitle: "Current defaults exposed by ZenKit"
             ) {
@@ -21,7 +21,7 @@ struct ThemePreviewScreen: View {
                 }
             }
 
-            ZenCard(
+            ShowcaseGroup(
                 title: "Color Tokens",
                 subtitle: "Quick visual check for background and surface layers"
             ) {
@@ -32,7 +32,7 @@ struct ThemePreviewScreen: View {
                 }
             }
 
-            ZenCard(
+            ShowcaseGroup(
                 title: "Typography Scale",
                 subtitle: "Current text and display tokens"
             ) {

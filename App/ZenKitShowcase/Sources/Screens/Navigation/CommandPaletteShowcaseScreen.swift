@@ -6,7 +6,7 @@ struct CommandPaletteShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Command Palette") {
-            ZenCard(title: "Cmd+K Style", subtitle: "Searchable command list") {
+            ShowcaseGroup(title: "Cmd+K Style", subtitle: "Searchable command list") {
                 Button("Open Command Palette") {
                     isPresented = true
                 }

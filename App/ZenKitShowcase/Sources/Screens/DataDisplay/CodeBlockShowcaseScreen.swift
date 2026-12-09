@@ -4,14 +4,14 @@ import ZenKit
 struct CodeBlockShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Code Block") {
-            ZenCard(title: "Basic", subtitle: "Code with language label and copy") {
+            ShowcaseGroup(title: "Basic", subtitle: "Code with language label and copy") {
                 ZenCodeBlock("""
                 let greeting = "Hello, World!"
                 print(greeting)
                 """, language: "Swift")
             }
 
-            ZenCard(title: "Line Numbers", subtitle: "With numbered lines") {
+            ShowcaseGroup(title: "Line Numbers", subtitle: "With numbered lines") {
                 ZenCodeBlock("""
                 struct ContentView: View {
                     @State private var count = 0
@@ -25,7 +25,7 @@ struct CodeBlockShowcaseScreen: View {
                 """, language: "Swift", showLineNumbers: true)
             }
 
-            ZenCard(title: "No Language", subtitle: "Plain code block") {
+            ShowcaseGroup(title: "No Language", subtitle: "Plain code block") {
                 ZenCodeBlock("curl -X GET https://api.example.com/v1/users")
             }
         }

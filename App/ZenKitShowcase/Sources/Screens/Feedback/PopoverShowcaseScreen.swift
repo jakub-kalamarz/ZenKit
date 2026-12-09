@@ -4,7 +4,7 @@ import ZenKit
 struct PopoverShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Popover") {
-            ZenCard(title: "Basic", subtitle: "Floating panel from trigger") {
+            ShowcaseGroup(title: "Basic", subtitle: "Floating panel from trigger") {
                 ZenPopover {
                     Text("Tap me")
                         .font(.zenBody)
@@ -21,7 +21,7 @@ struct PopoverShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Icon Trigger", subtitle: "Info icon popover") {
+            ShowcaseGroup(title: "Icon Trigger", subtitle: "Info icon popover") {
                 ZenPopover {
                     ZenIcon(icon: .infoCircle)
                         .font(.system(size: 20))

@@ -4,7 +4,7 @@ import ZenKit
 struct AvatarShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Avatar") {
-            ZenCard(title: "Generated", subtitle: "Beam avatars from name seed") {
+            ShowcaseGroup(title: "Generated", subtitle: "Beam avatars from name seed") {
                 HStack(spacing: ZenSpacing.medium) {
                     ZenAvatar(name: "Alex Morgan", imageURL: nil)
                     ZenAvatar(name: "Jamie Lee", imageURL: nil)
@@ -13,7 +13,7 @@ struct AvatarShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Sizes", subtitle: "Small, medium, and large") {
+            ShowcaseGroup(title: "Sizes", subtitle: "Small, medium, and large") {
                 HStack(alignment: .bottom, spacing: ZenSpacing.medium) {
                     ZenAvatar(name: "Alex Morgan", imageURL: nil, size: 28)
                     ZenAvatar(name: "Alex Morgan", imageURL: nil, size: 40)
@@ -22,7 +22,7 @@ struct AvatarShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "In Context", subtitle: "Avatar in a list row") {
+            ShowcaseGroup(title: "In Context", subtitle: "Avatar in a list row") {
                 VStack(spacing: ZenSpacing.small) {
                     ForEach([
                         ("Alex Morgan", "alex@example.com"),

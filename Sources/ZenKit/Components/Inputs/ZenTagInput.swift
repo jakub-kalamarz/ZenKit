@@ -4,6 +4,8 @@ public struct ZenTagInput: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
     @State private var inputText: String = ""
     @FocusState private var isFocused: Bool
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var tags: [String]
     private let prompt: String
@@ -35,6 +37,7 @@ public struct ZenTagInput: View {
                     ZenBadge(LocalizedStringKey(tag)) {
                         removeTag(tag)
                     }
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
 
                 TextField(prompt, text: $inputText)
@@ -63,20 +66,16 @@ public struct ZenTagInput: View {
             isFocused = true
         }
         .animation(.easeInOut(duration: 0.15), value: isFocused)
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: tags)
     }
 
     private func submitTag() {
         let trimmed = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
-        if let onSubmit {
-            if onSubmit(trimmed) && !tags.contains(trimmed) {
-                tags.append(trimmed)
-            }
-        } else {
-            if !tags.contains(trimmed) {
-                tags.append(trimmed)
-            }
+        if (onSubmit?(trimmed) ?? true) && !tags.contains(trimmed) {
+            tags.append(trimmed)
+            ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
         }
 
         inputText = ""
@@ -84,6 +83,7 @@ public struct ZenTagInput: View {
 
     private func removeTag(_ tag: String) {
         tags.removeAll { $0 == tag }
+        ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
     }
 }
 

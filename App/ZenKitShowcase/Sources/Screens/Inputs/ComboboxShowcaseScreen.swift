@@ -15,7 +15,7 @@ struct ComboboxShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Combobox") {
-            ZenCard(title: "Multi-Select", subtitle: "Search and select multiple items") {
+            ShowcaseGroup(title: "Multi-Select", subtitle: "Search and select multiple items") {
                 ZenCombobox(
                     selection: $selection,
                     options: languages,
@@ -24,7 +24,7 @@ struct ComboboxShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Selected", subtitle: "Current selection") {
+            ShowcaseGroup(title: "Selected", subtitle: "Current selection") {
                 Text(selection.sorted().joined(separator: ", "))
                     .font(.zenBody2)
                     .foregroundStyle(Color.zenTextMuted)

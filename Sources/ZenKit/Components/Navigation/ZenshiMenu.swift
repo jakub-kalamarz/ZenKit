@@ -79,6 +79,7 @@ public struct ZenMenuContent<Content: View>: View {
 }
 
 public struct ZenMenuItem<Label: View>: View {
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
     private let variant: ZenMenuItemVariant
     private let accessibilityIdentifier: String?
     private let action: () -> Void
@@ -99,7 +100,10 @@ public struct ZenMenuItem<Label: View>: View {
     public var body: some View {
         #if DEBUG
         #endif
-        Button(role: role, action: action) {
+        Button(role: role) {
+            ZenHapticEngine.perform(variant == .destructive ? .limitReached : .selectionChange, haptics: hapticsOverride)
+            action()
+        } label: {
             label()
         }
         .zenMenuAccessibilityIdentifier(accessibilityIdentifier)

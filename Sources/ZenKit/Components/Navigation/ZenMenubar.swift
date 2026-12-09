@@ -17,6 +17,7 @@ public struct ZenMenubarItem: Identifiable {
 public struct ZenMenubar: View {
     private let items: [ZenMenubarItem]
     private let selectedId: String?
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(items: [ZenMenubarItem], selectedId: String? = nil) {
         self.items = items
@@ -28,7 +29,10 @@ public struct ZenMenubar: View {
         #endif
         HStack(spacing: 2) {
             ForEach(items) { item in
-                Button(action: item.action) {
+                Button {
+                    ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                    item.action()
+                } label: {
                     VStack(spacing: 2) {
                         ZenIcon(source: item.icon, size: 16)
                             .font(.system(size: 16, weight: .medium))
@@ -48,7 +52,7 @@ public struct ZenMenubar: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ZenPressableStyle(scale: 0.92, highlight: false))
                 .accessibilityLabel(item.label ?? item.icon.fallbackLabel)
             }
         }

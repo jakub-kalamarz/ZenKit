@@ -9,6 +9,7 @@ public enum ZenCalloutTone {
 
 public struct ZenCallout: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let icon: ZenIconSource?
     private let message: LocalizedStringKey
@@ -47,6 +48,8 @@ public struct ZenCallout: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(borderColor, lineWidth: 1)
         )
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: tone)
     }
 
     private var tintColor: Color {

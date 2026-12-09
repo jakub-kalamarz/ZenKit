@@ -4,6 +4,7 @@ public struct ZenStatRow: View {
     private let title: String
     private let subtitle: String?
     private let metrics: [ZenMetricValue]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(title: String, subtitle: String? = nil, metrics: [ZenMetricValue]) {
         self.title = title
@@ -48,6 +49,8 @@ public struct ZenStatRow: View {
                     Text(metric.value)
                         .font(.zen(.body2, weight: .medium))
                         .foregroundStyle(metric.tint ?? Color.zenTextPrimary)
+                        .contentTransition(.numericText())
+                        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: metric.value)
                     Text(metric.label)
                         .font(.zenGroup)
                         .foregroundStyle(Color.zenTextMuted)

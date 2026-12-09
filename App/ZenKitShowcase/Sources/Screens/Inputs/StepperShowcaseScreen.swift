@@ -9,14 +9,14 @@ struct StepperShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Stepper") {
-            ZenCard(title: "Integer", subtitle: "Whole number increment") {
+            ShowcaseGroup(title: "Integer", subtitle: "Whole number increment") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenStepper("Quantity", value: $quantity, in: 1...20)
                     ZenStepper("Pages", subtitle: "Max 100", value: $pages, in: 1...100, step: 5)
                 }
             }
 
-            ZenCard(title: "Decimal", subtitle: "Float point values") {
+            ShowcaseGroup(title: "Decimal", subtitle: "Float point values") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenStepper(
                         "Temperature",

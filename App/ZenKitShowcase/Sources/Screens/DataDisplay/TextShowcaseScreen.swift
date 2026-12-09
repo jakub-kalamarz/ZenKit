@@ -4,7 +4,7 @@ import ZenKit
 struct TextShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Text") {
-            ZenCard(title: "Variants", subtitle: "Semantic text styles") {
+            ShowcaseGroup(title: "Variants", subtitle: "Semantic text styles") {
                 VStack(alignment: .leading, spacing: ZenSpacing.small) {
                     ZenText("Heading 1", variant: .heading1)
                     ZenText("Heading 2", variant: .heading2)
@@ -14,7 +14,7 @@ struct TextShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Status Variants", subtitle: "Success, danger, and mono") {
+            ShowcaseGroup(title: "Status Variants", subtitle: "Success, danger, and mono") {
                 VStack(alignment: .leading, spacing: ZenSpacing.small) {
                     ZenText("Success message", variant: .success)
                     ZenText("Danger message", variant: .danger)
@@ -22,7 +22,7 @@ struct TextShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Sizes", subtitle: "xs, sm, base, lg") {
+            ShowcaseGroup(title: "Sizes", subtitle: "xs, sm, base, lg") {
                 VStack(alignment: .leading, spacing: ZenSpacing.small) {
                     ZenText("Extra small text", size: .xs)
                     ZenText("Small text", size: .sm)

@@ -7,10 +7,22 @@ struct TextInputShowcaseScreen: View {
     @State private var handle = "zen"
     @State private var message = ""
     @State private var draftedReply = "Let's ship the polished version."
+    @State private var signupEmail = ""
+
+    private var signupEmailInvalid: Bool { !signupEmail.isEmpty && !signupEmail.contains("@") }
 
     var body: some View {
         ShowcaseScreen(title: "Text Input") {
-            ZenCard(title: "States", subtitle: "Normal, focused, invalid, and disabled") {
+            ShowcaseGroup(title: "Live Validation", subtitle: "Shakes and buzzes when the value turns invalid") {
+                ZenTextInput(
+                    text: $signupEmail,
+                    prompt: "Work email",
+                    state: signupEmailInvalid ? .invalid : .normal,
+                    message: signupEmailInvalid ? "Enter a valid email address." : nil
+                )
+            }
+
+            ShowcaseGroup(title: "States", subtitle: "Normal, focused, invalid, and disabled") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenTextInput(text: $email, prompt: "Email")
                     ZenTextInput(text: $password, prompt: "Password", kind: .secure, state: .focused)
@@ -19,14 +31,14 @@ struct TextInputShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "With Message", subtitle: "Helper and error text below the field") {
+            ShowcaseGroup(title: "With Message", subtitle: "Helper and error text below the field") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenTextInput(text: $email, prompt: "Email", message: "Used for account access and notifications.")
                     ZenTextInput(text: .constant(""), prompt: "Confirm email", state: .invalid, message: "Emails do not match.")
                 }
             }
 
-            ZenCard(title: "Input Bar", subtitle: "Composer with click or Return-to-send behavior") {
+            ShowcaseGroup(title: "Input Bar", subtitle: "Composer with click or Return-to-send behavior") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenInputBar(
                         text: $message,

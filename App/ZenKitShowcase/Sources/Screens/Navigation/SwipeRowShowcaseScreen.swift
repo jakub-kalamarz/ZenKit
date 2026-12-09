@@ -4,7 +4,7 @@ import ZenKit
 struct SwipeRowShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Swipe Row") {
-            ZenCard(title: "Archive & Delete", subtitle: "Two trailing actions") {
+            ShowcaseGroup(title: "Archive & Delete", subtitle: "Two trailing actions") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenSwipeRow(
                         trailingActions: [
@@ -26,7 +26,7 @@ struct SwipeRowShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Single Action", subtitle: "One trailing action") {
+            ShowcaseGroup(title: "Single Action", subtitle: "One trailing action") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenSwipeRow(
                         trailingActions: [

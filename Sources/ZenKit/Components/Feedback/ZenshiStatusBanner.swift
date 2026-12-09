@@ -8,6 +8,7 @@ public enum ZenBannerTone {
 
 public struct ZenStatusBanner: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let tone: ZenBannerTone
     private let message: Text
@@ -55,6 +56,8 @@ public struct ZenStatusBanner: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(borderColor, lineWidth: 1)
         )
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: tone)
     }
 
     private var icon: HugeIcon {

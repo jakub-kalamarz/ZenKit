@@ -12,6 +12,8 @@ public struct ZenAlertAction {
 
 public struct ZenAlert: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     private let tone: ZenBannerTone
     private let title: String?
@@ -70,7 +72,10 @@ public struct ZenAlert: View {
                 Spacer(minLength: ZenSpacing.small)
 
                 Button {
-                    onDismiss()
+                    ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
+                    withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) {
+                        onDismiss()
+                    }
                 } label: {
                     ZenIcon(icon: .xmark, size: 11)
                         .font(.system(size: 11, weight: .bold))
@@ -87,6 +92,8 @@ public struct ZenAlert: View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(borderColor, lineWidth: 1)
         )
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: tone)
     }
 
     private var icon: HugeIcon {

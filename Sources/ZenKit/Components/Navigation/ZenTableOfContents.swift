@@ -16,6 +16,8 @@ public struct ZenTableOfContents: View {
     private let items: [ZenTOCItem]
     @Binding private var activeId: String?
     private let onSelect: ((String) -> Void)?
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         items: [ZenTOCItem],
@@ -35,13 +37,19 @@ public struct ZenTableOfContents: View {
                 let isActive = item.id == activeId
 
                 Button {
-                    activeId = item.id
+                    if activeId != item.id {
+                        ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                    }
+                    withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) {
+                        activeId = item.id
+                    }
                     onSelect?(item.id)
                 } label: {
                     HStack(spacing: 0) {
                         Rectangle()
                             .fill(isActive ? Color.zenPrimary : Color.clear)
                             .frame(width: 2)
+                            .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: isActive)
 
                         Text(item.label)
                             .font(.zenBody2)
@@ -53,7 +61,7 @@ public struct ZenTableOfContents: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ZenPressableStyle(scale: 1, highlight: true))
             }
         }
         .overlay(alignment: .leading) {

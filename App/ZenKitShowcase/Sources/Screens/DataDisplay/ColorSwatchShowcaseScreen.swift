@@ -21,7 +21,7 @@ struct ColorSwatchShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Color Swatch") {
-            ZenCard(title: "System Colors", subtitle: "12-color grid with selection") {
+            ShowcaseGroup(title: "System Colors", subtitle: "12-color grid with selection") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenColorSwatch(selection: $accentColor, colors: systemPalette)
 
@@ -36,11 +36,11 @@ struct ColorSwatchShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Brand Palette", subtitle: "Compact 6-color picker") {
+            ShowcaseGroup(title: "Brand Palette", subtitle: "Compact 6-color picker") {
                 ZenColorSwatch(selection: $labelColor, colors: brandPalette, columns: 6)
             }
 
-            ZenCard(title: "Narrow Grid", subtitle: "4-column layout") {
+            ShowcaseGroup(title: "Narrow Grid", subtitle: "4-column layout") {
                 ZenColorSwatch(selection: $accentColor, colors: systemPalette, columns: 4)
             }
         }

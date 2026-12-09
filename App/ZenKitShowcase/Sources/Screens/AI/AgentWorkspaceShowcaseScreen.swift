@@ -40,7 +40,7 @@ struct AgentWorkspaceShowcaseScreen: View {
                     .toolCalls([.init(id: "tool-1", title: "Analyze inventory", detail: "12 SKUs checked", state: .completed)]),
                     .contexts([.init(id: "context-1", title: "Launch brief", excerpt: "Prioritize the northern region and validate supplier lead times before committing inventory.", sourceLabel: "PDF", metadata: "Launch Brief.pdf")]),
                     .recommendation(.init(id: "recommendation-1", title: "Recommended launch", detail: "Launch the core assortment in the northern region, then expand after supplier confirmation.", confidence: 0.88, alternatives: ["Nationwide launch", "Delay by one week"], actions: [.init(id: "alternatives", title: "Alternatives"), .init(id: "accept", title: "Accept", style: .primary)])),
-                    .approval(.init(id: "approval-1", title: "How should the agent proceed?", options: [.init(id: "core", title: "Core launch", detail: "Northern region first"), .init(id: "full", title: "Full launch", detail: "All regions at once")], continueAction: .init(id: "continue", title: "Continue", style: .primary), skipAction: .init(id: "skip")))
+                    .approval(.init(id: "approval-1", title: "How should the agent proceed?", options: [.init(id: "core", title: "Core launch", detail: "Northern region first"), .init(id: "full", title: "Full launch", detail: "All regions at once")], continueAction: .init(id: "continue", title: "Continue", style: .primary), skipAction: .init(id: "skip", title: "Skip")))
                 ],
                 responseMetadata: .init(
                     sources: [

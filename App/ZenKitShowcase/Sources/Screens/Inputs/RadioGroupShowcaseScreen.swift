@@ -18,11 +18,11 @@ struct RadioGroupShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Radio Group") {
-            ZenCard(title: "Default", subtitle: "Standard radio buttons") {
+            ShowcaseGroup(title: "Default", subtitle: "Standard radio buttons") {
                 ZenRadioGroup(selection: $frequency, options: frequencyOptions)
             }
 
-            ZenCard(title: "Card Appearance", subtitle: "Radio as selectable cards") {
+            ShowcaseGroup(title: "Card Appearance", subtitle: "Radio as selectable cards") {
                 ZenRadioGroup(selection: $plan, appearance: .card, options: planOptions)
             }
         }

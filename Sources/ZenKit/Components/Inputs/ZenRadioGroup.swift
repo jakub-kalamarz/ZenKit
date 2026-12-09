@@ -9,6 +9,8 @@ public struct ZenRadioGroup<Value: Hashable>: View {
     @Binding private var selection: Value
     private let options: [ZenRadioOption<Value>]
     private let appearance: ZenRadioAppearance
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         selection: Binding<Value>,
@@ -29,7 +31,13 @@ public struct ZenRadioGroup<Value: Hashable>: View {
                     option: option,
                     isSelected: selection == option.value,
                     appearance: appearance,
-                    onSelect: { selection = option.value }
+                    onSelect: {
+                        guard selection != option.value else { return }
+                        ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                        withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) {
+                            selection = option.value
+                        }
+                    }
                 )
             }
         }
@@ -68,6 +76,7 @@ private struct ZenRadioRow<Value: Hashable>: View {
     let isSelected: Bool
     let appearance: ZenRadioAppearance
     let onSelect: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onSelect) {
@@ -114,9 +123,16 @@ private struct ZenRadioRow<Value: Hashable>: View {
 
     private var radioIndicator: some View {
         Circle()
-            .strokeBorder(isSelected ? Color.zenPrimary : Color.zenBorderSubtle, lineWidth: isSelected ? 5 : 1.5)
+            .strokeBorder(isSelected ? Color.zenPrimary : Color.zenBorderSubtle, lineWidth: 1.5)
+            .overlay {
+                Circle()
+                    .fill(Color.zenPrimary)
+                    .padding(isSelected ? 3.5 : 8)
+                    .scaleEffect(isSelected ? 1 : 0.01)
+                    .opacity(isSelected ? 1 : 0)
+            }
             .frame(width: 18, height: 18)
-            .animation(.easeOut(duration: 0.15), value: isSelected)
+            .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: isSelected)
     }
 
     private func thumbnail(_ url: URL) -> some View {

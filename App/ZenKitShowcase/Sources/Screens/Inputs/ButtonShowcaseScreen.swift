@@ -4,7 +4,7 @@ import ZenKit
 struct ButtonShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Buttons") {
-            ZenCard(
+            ShowcaseGroup(
                 title: "Variants",
                 subtitle: "Primary actions and secondary emphasis"
             ) {
@@ -17,7 +17,7 @@ struct ButtonShowcaseScreen: View {
                 }
             }
 
-            ZenCard(
+            ShowcaseGroup(
                 title: "States",
                 subtitle: "Loading, disabled and sizing checks"
             ) {
