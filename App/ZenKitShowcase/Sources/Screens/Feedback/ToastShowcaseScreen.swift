@@ -6,7 +6,7 @@ struct ToastShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Toast") {
-            ZenCard(title: "Tones", subtitle: "Tap to stack a toast") {
+            ShowcaseGroup(title: "Tones", subtitle: "Tap to stack a toast") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenButton("Success", fullWidth: true) {
                         center.success("Deployed successfully", message: "Your Worker is now live.")

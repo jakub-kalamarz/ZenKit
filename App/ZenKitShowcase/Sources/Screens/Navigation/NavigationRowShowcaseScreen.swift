@@ -4,7 +4,7 @@ import ZenKit
 struct NavigationRowShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Navigation Row") {
-            ZenCard(title: "Bare Icons", subtitle: "Kumo-style rows with plain icons and dividers") {
+            ShowcaseGroup(title: "Bare Icons", subtitle: "Kumo-style rows with plain icons and dividers") {
                 VStack(spacing: 0) {
                     ZenNavigationRow(
                         title: "Account",
@@ -26,7 +26,7 @@ struct NavigationRowShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "With Icon Badge", subtitle: "Colored badge background behind icon") {
+            ShowcaseGroup(title: "With Icon Badge", subtitle: "Colored badge background behind icon") {
                 VStack(spacing: 0) {
                     ZenNavigationRow(
                         title: "Account",
@@ -54,7 +54,7 @@ struct NavigationRowShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "With Trailing Content", subtitle: "Values, badges, or controls on the right") {
+            ShowcaseGroup(title: "With Trailing Content", subtitle: "Values, badges, or controls on the right") {
                 VStack(spacing: 0) {
                     ZenNavigationRow(
                         title: "Language",
@@ -79,7 +79,7 @@ struct NavigationRowShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Without Icon", subtitle: "Plain title-only rows") {
+            ShowcaseGroup(title: "Without Icon", subtitle: "Plain title-only rows") {
                 VStack(spacing: 0) {
                     ZenNavigationRow(title: "Privacy Policy")
                     Divider().padding(.leading, ZenSpacing.medium)
@@ -89,7 +89,7 @@ struct NavigationRowShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Disabled", subtitle: "Inherited from SwiftUI disabled environment") {
+            ShowcaseGroup(title: "Disabled", subtitle: "Inherited from SwiftUI disabled environment") {
                 VStack(spacing: 0) {
                     ZenNavigationRow(
                         title: "Billing",

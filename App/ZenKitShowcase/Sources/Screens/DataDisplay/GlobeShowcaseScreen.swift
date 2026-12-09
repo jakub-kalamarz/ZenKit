@@ -63,19 +63,19 @@ struct GlobeShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Globe") {
-            ZenCard(title: "Default", subtitle: "Pale sphere, soft blue land — adapts to theme") {
+            ShowcaseGroup(title: "Default", subtitle: "Pale sphere, soft blue land — adapts to theme") {
                 ZenGlobe(markers: cities)
                     .frame(maxWidth: .infinity)
                     .frame(height: 280)
             }
 
-            ZenCard(title: "Arcs", subtitle: "Great-circle routes between cities") {
+            ShowcaseGroup(title: "Arcs", subtitle: "Great-circle routes between cities") {
                 ZenGlobe(markers: cities, arcs: routes)
                     .frame(maxWidth: .infinity)
                     .frame(height: 280)
             }
 
-            ZenCard(title: "Select & fly to", subtitle: "Pick a country or tap the globe — it flies there and marks it selected") {
+            ShowcaseGroup(title: "Select & fly to", subtitle: "Pick a country or tap the globe — it flies there and marks it selected") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenGlobe(
                         markers: cities,
@@ -111,7 +111,7 @@ struct GlobeShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Labels", subtitle: "Emoji stickers anchored to markers") {
+            ShowcaseGroup(title: "Labels", subtitle: "Emoji stickers anchored to markers") {
                 ZenGlobe(
                     markers: cities,
                     markerLabel: { marker in
@@ -130,7 +130,7 @@ struct GlobeShowcaseScreen: View {
                 .frame(height: 280)
             }
 
-            ZenCard(title: "Glowing", subtitle: "Glowing land dots on a dark sphere") {
+            ShowcaseGroup(title: "Glowing", subtitle: "Glowing land dots on a dark sphere") {
                 ZenGlobe(
                     markers: cities,
                     dark: 1,
@@ -142,7 +142,7 @@ struct GlobeShowcaseScreen: View {
                 .frame(height: 280)
             }
 
-            ZenCard(title: "Interactive", subtitle: "Tune dark mode and rotation") {
+            ShowcaseGroup(title: "Interactive", subtitle: "Tune dark mode and rotation") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenGlobe(
                         markers: cities,
@@ -164,7 +164,7 @@ struct GlobeShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Zoomed", subtitle: "scale > 1 crops into the surface") {
+            ShowcaseGroup(title: "Zoomed", subtitle: "scale > 1 crops into the surface") {
                 ZenGlobe(scale: 1.6)
                     .frame(maxWidth: .infinity)
                     .frame(height: 280)

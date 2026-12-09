@@ -7,7 +7,7 @@ struct SensitiveInputShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Sensitive Input") {
-            ZenCard(title: "Password", subtitle: "Toggle visibility with eye icon") {
+            ShowcaseGroup(title: "Password", subtitle: "Toggle visibility with eye icon") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenSensitiveInput(text: $password, placeholder: "Enter password", label: "Password")
                     ZenSensitiveInput(text: $apiKey, placeholder: "API Key", label: "API Key")

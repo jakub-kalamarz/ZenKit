@@ -8,14 +8,14 @@ struct ToggleShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Toggle") {
-            ZenCard(title: "Basic", subtitle: "On and off states") {
+            ShowcaseGroup(title: "Basic", subtitle: "On and off states") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenToggle("Push notifications", isOn: $notifications)
                     ZenToggle("Marketing emails", isOn: $marketing)
                 }
             }
 
-            ZenCard(title: "With Subtitle", subtitle: "Toggle with descriptive helper text") {
+            ShowcaseGroup(title: "With Subtitle", subtitle: "Toggle with descriptive helper text") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenToggle(
                         "Push notifications",

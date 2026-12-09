@@ -13,23 +13,23 @@ struct RangeInputsShowcaseScreen: View {
         let end = Calendar.current.date(byAdding: .day, value: 30, to: .now)!
 
         ShowcaseScreen(title: "Ranges & Steppers") {
-            ZenCard(title: "Week Strip") {
+            ShowcaseGroup(title: "Week Strip") {
                 ZenWeekStrip(selection: $date, in: start...end)
             }
 
-            ZenCard(title: "Segmented Range Picker") {
+            ShowcaseGroup(title: "Segmented Range Picker") {
                 ZenSegmentedRangePicker(selection: $range, options: ["24h", "7d", "28d", "90d"])
             }
 
-            ZenCard(title: "Clip Selector", subtitle: "Selected \(lower) – \(upper)") {
+            ShowcaseGroup(title: "Clip Selector", subtitle: "Selected \(lower) – \(upper)") {
                 ZenClipSelector(lower: $lower, upper: $upper, labels: ["30d", "7d", "24h", "6h", "1h", "now"])
             }
 
-            ZenCard(title: "Inline Stepper") {
+            ShowcaseGroup(title: "Inline Stepper") {
                 ZenInlineStepper(value: $servings, in: 1...20) { "\($0) serves" }
             }
 
-            ZenCard(title: "Control Group") {
+            ShowcaseGroup(title: "Control Group") {
                 ZenControlGroup(layout: .horizontal) {
                     ZenButton("Edit") {}
                     ZenButton("Duplicate", variant: .secondary) {}

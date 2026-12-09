@@ -6,7 +6,7 @@ struct BadgeShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Badge") {
-            ZenCard(title: "Tones", subtitle: "Neutral, success, warning, and critical") {
+            ShowcaseGroup(title: "Tones", subtitle: "Neutral, success, warning, and critical") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenBadge("Draft")
                     ZenBadge("Synced", tone: .success)
@@ -15,7 +15,7 @@ struct BadgeShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Selectable", subtitle: "Tap to toggle selection") {
+            ShowcaseGroup(title: "Selectable", subtitle: "Tap to toggle selection") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenBadge("Swift", isSelected: selectedTag == "Swift") {
                         selectedTag = "Swift"
@@ -29,7 +29,7 @@ struct BadgeShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Removable", subtitle: "Badge with remove button") {
+            ShowcaseGroup(title: "Removable", subtitle: "Badge with remove button") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenBadge("Swift", onRemove: {})
                     ZenBadge("Design", tone: .warning, onRemove: {})
@@ -37,14 +37,14 @@ struct BadgeShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Selectable + Removable", subtitle: "Combined action and remove") {
+            ShowcaseGroup(title: "Selectable + Removable", subtitle: "Combined action and remove") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenBadge("Design", tone: .warning, isSelected: true, action: {}, onRemove: {})
                     ZenBadge("Backend", isSelected: false, action: {}, onRemove: {})
                 }
             }
 
-            ZenCard(title: "Icons & Colors", subtitle: "Custom icons and tints") {
+            ShowcaseGroup(title: "Icons & Colors", subtitle: "Custom icons and tints") {
                 VStack(alignment: .leading, spacing: ZenSpacing.small) {
                     HStack(spacing: ZenSpacing.small) {
                         ZenBadge("Apple", iconSource: .system("apple.logo"))

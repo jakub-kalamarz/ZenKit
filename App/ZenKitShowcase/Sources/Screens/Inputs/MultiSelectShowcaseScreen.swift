@@ -22,7 +22,7 @@ struct MultiSelectShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Multi Select") {
-            ZenCard(title: "Immediate Mode", subtitle: "Best for lightweight filters and visible columns") {
+            ShowcaseGroup(title: "Immediate Mode", subtitle: "Best for lightweight filters and visible columns") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenMultiSelect(
                         title: "Columns",
@@ -38,7 +38,7 @@ struct MultiSelectShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Deferred Mode", subtitle: "Useful when the user should review changes before applying") {
+            ShowcaseGroup(title: "Deferred Mode", subtitle: "Useful when the user should review changes before applying") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenMultiSelect(
                         title: "Filters",
@@ -55,7 +55,7 @@ struct MultiSelectShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Custom Summary", subtitle: "Override the default trigger summary when a numeric badge reads better") {
+            ShowcaseGroup(title: "Custom Summary", subtitle: "Override the default trigger summary when a numeric badge reads better") {
                 ZenMultiSelect(
                     title: "Compact filters",
                     selection: $selectedCompactFilters,

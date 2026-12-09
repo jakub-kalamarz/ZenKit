@@ -15,7 +15,7 @@ struct AutocompleteShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Autocomplete") {
-            ZenCard(title: "Basic", subtitle: "Type to filter suggestions") {
+            ShowcaseGroup(title: "Basic", subtitle: "Type to filter suggestions") {
                 ZenAutocomplete(
                     text: $query,
                     placeholder: "Search countries...",

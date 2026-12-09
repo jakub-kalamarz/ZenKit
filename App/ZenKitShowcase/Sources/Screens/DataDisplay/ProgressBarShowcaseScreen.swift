@@ -4,7 +4,7 @@ import ZenKit
 struct ProgressBarShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Progress Bar") {
-            ZenCard(title: "Progress Values", subtitle: "Various fill amounts") {
+            ShowcaseGroup(title: "Progress Values", subtitle: "Various fill amounts") {
                 VStack(alignment: .leading, spacing: ZenSpacing.medium) {
                     VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
                         Text("Empty")
@@ -36,7 +36,7 @@ struct ProgressBarShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "In Context", subtitle: "Progress bar with surrounding labels") {
+            ShowcaseGroup(title: "In Context", subtitle: "Progress bar with surrounding labels") {
                 VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
                     HStack {
                         Text("Syncing workspace")

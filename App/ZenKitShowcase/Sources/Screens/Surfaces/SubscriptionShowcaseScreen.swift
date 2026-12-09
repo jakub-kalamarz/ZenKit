@@ -34,7 +34,7 @@ struct SubscriptionShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Icon Badge") {
+            ShowcaseGroup(title: "Icon Badge") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenIconBadge(icon: .personCircleFill, color: .blue)
                     ZenIconBadge(icon: .bellFill, color: .red)

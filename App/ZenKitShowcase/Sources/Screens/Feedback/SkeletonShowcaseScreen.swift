@@ -4,7 +4,7 @@ import ZenKit
 struct SkeletonShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Skeleton") {
-            ZenCard(title: "Sizes", subtitle: "Different widths and heights") {
+            ShowcaseGroup(title: "Sizes", subtitle: "Different widths and heights") {
                 VStack(alignment: .leading, spacing: ZenSpacing.small) {
                     ZenSkeleton(width: 120, height: 14)
                     ZenSkeleton(height: 44)
@@ -13,7 +13,7 @@ struct SkeletonShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Corner Radius", subtitle: "Pill and rounded shapes") {
+            ShowcaseGroup(title: "Corner Radius", subtitle: "Pill and rounded shapes") {
                 HStack(spacing: ZenSpacing.small) {
                     ZenSkeleton(width: 80, height: 28, cornerRadius: 14)
                     ZenSkeleton(width: 64, height: 28, cornerRadius: 14)
@@ -21,7 +21,7 @@ struct SkeletonShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "List Skeleton", subtitle: "Simulated list loading state") {
+            ShowcaseGroup(title: "List Skeleton", subtitle: "Simulated list loading state") {
                 VStack(spacing: ZenSpacing.medium) {
                     ForEach(0..<3) { _ in
                         HStack(spacing: ZenSpacing.small) {

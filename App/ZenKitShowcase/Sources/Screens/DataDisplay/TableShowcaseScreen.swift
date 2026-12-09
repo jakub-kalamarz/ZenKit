@@ -20,7 +20,7 @@ struct TableShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Table") {
-            ZenCard(title: "Selectable Table", subtitle: "With checkbox selection") {
+            ShowcaseGroup(title: "Selectable Table", subtitle: "With checkbox selection") {
                 ZenTable(
                     rows: users,
                     columns: [
@@ -43,7 +43,7 @@ struct TableShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Read-Only Table", subtitle: "Without selection") {
+            ShowcaseGroup(title: "Read-Only Table", subtitle: "Without selection") {
                 ZenTable(
                     rows: Array(users.prefix(3)),
                     columns: [

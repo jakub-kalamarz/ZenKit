@@ -6,7 +6,7 @@ struct MenubarShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Menubar") {
-            ZenCard(title: "Toolbar", subtitle: "Horizontal icon buttons") {
+            ShowcaseGroup(title: "Toolbar", subtitle: "Horizontal icon buttons") {
                 ZenMenubar(
                     items: [
                         .init(id: "bold", icon: "bold", action: { selected = "bold" }),
@@ -19,7 +19,7 @@ struct MenubarShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "With Labels", subtitle: "Icon + text items") {
+            ShowcaseGroup(title: "With Labels", subtitle: "Icon + text items") {
                 ZenMenubar(
                     items: [
                         .init(id: "home", icon: "house", label: "Home", action: {}),

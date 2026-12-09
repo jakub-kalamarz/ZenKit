@@ -8,7 +8,7 @@ struct AlertShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Alert") {
-            ZenCard(title: "Critical", subtitle: "Blocking error state") {
+            ShowcaseGroup(title: "Critical", subtitle: "Blocking error state") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenAlert(
                         tone: .critical,
@@ -24,7 +24,7 @@ struct AlertShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Warning", subtitle: "Non-blocking notice") {
+            ShowcaseGroup(title: "Warning", subtitle: "Non-blocking notice") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenAlert(
                         tone: .warning,
@@ -39,7 +39,7 @@ struct AlertShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Success", subtitle: "Confirmation state") {
+            ShowcaseGroup(title: "Success", subtitle: "Confirmation state") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenAlert(
                         tone: .success,

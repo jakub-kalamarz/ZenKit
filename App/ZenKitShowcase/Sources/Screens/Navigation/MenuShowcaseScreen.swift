@@ -4,7 +4,7 @@ import ZenKit
 struct MenuShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Menu") {
-            ZenCard(title: "Basic Menu", subtitle: "Standard items with separator and destructive action") {
+            ShowcaseGroup(title: "Basic Menu", subtitle: "Standard items with separator and destructive action") {
                 HStack {
                     ZenMenu {
                         ZenMenuTrigger {
@@ -23,7 +23,7 @@ struct MenuShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Avatar Trigger", subtitle: "Menu triggered from an avatar") {
+            ShowcaseGroup(title: "Avatar Trigger", subtitle: "Menu triggered from an avatar") {
                 HStack {
                     ZenMenu {
                         ZenMenuTrigger {
@@ -41,7 +41,7 @@ struct MenuShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Icon Button Trigger", subtitle: "Ellipsis menu trigger") {
+            ShowcaseGroup(title: "Icon Button Trigger", subtitle: "Ellipsis menu trigger") {
                 HStack {
                     ZenMenu {
                         ZenMenuTrigger {

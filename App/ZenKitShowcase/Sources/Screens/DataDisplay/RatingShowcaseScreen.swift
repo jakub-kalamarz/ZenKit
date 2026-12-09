@@ -8,7 +8,7 @@ struct RatingShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Rating") {
-            ZenCard(title: "Interactive", subtitle: "Tap stars to rate") {
+            ShowcaseGroup(title: "Interactive", subtitle: "Tap stars to rate") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenRatingRow("Overall", value: $reviewRating)
                     ZenRatingRow("Quality", value: $qualityRating)
@@ -16,7 +16,7 @@ struct RatingShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Display Only", subtitle: "Read-only star display") {
+            ShowcaseGroup(title: "Display Only", subtitle: "Read-only star display") {
                 VStack(spacing: ZenSpacing.small) {
                     HStack {
                         ZenRating(value: 5)
@@ -42,7 +42,7 @@ struct RatingShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Custom Scale", subtitle: "3-star scale") {
+            ShowcaseGroup(title: "Custom Scale", subtitle: "3-star scale") {
                 ZenRatingRow("Priority", value: $qualityRating, maximum: 3)
             }
         }

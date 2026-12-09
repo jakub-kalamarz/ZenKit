@@ -14,7 +14,7 @@ struct SegmentedControlShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Segmented Control") {
-            ZenCard(title: "String Segments", subtitle: "Text-only segments") {
+            ShowcaseGroup(title: "String Segments", subtitle: "Text-only segments") {
                 ZenSegmentedControl(
                     title: "View",
                     selection: $viewSelection,
@@ -22,7 +22,7 @@ struct SegmentedControlShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Enum Segments", subtitle: "RawValue enum segments") {
+            ShowcaseGroup(title: "Enum Segments", subtitle: "RawValue enum segments") {
                 ZenSegmentedControl(
                     title: "Range",
                     selection: $rangeSelection,
@@ -30,7 +30,7 @@ struct SegmentedControlShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "With Disabled", subtitle: "Some segments disabled") {
+            ShowcaseGroup(title: "With Disabled", subtitle: "Some segments disabled") {
                 ZenSegmentedControl(
                     title: "Range",
                     selection: $rangeSelection,

@@ -4,7 +4,7 @@ import ZenKit
 struct MetricsShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Metrics") {
-            ZenCard(title: "Metric Strip", subtitle: "2-column grid of key metrics") {
+            ShowcaseGroup(title: "Metric Strip", subtitle: "2-column grid of key metrics") {
                 ZenMetricStrip(values: [
                     ZenMetricValue(label: "Clicks", value: "694", tint: .zenAccent, iconSource: .hugeIcon(.cursorarrowClick2)),
                     ZenMetricValue(label: "Impressions", value: "17.8K", tint: .zenSuccess, iconSource: .hugeIcon(.chartBar)),
@@ -13,7 +13,7 @@ struct MetricsShowcaseScreen: View {
                 ])
             }
 
-            ZenCard(title: "Comparison Metrics", subtitle: "Metrics with trend indicators") {
+            ShowcaseGroup(title: "Comparison Metrics", subtitle: "Metrics with trend indicators") {
                 ZenMetricStrip(values: [
                     ZenMetricValue(
                         label: "Revenue",
@@ -52,7 +52,7 @@ struct MetricsShowcaseScreen: View {
                 ])
             }
 
-            ZenCard(title: "Compact Metric Grid", subtitle: "2x2 icon and value tiles") {
+            ShowcaseGroup(title: "Compact Metric Grid", subtitle: "2x2 icon and value tiles") {
                 ZenMetricStrip(
                     values: [
                         ZenMetricValue(label: "Clicks", value: "694", tint: .zenAccent, iconSource: .hugeIcon(.cursorarrowClick2)),
@@ -65,7 +65,7 @@ struct MetricsShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Compact Metric Row", subtitle: "1x4 icon and value strip") {
+            ShowcaseGroup(title: "Compact Metric Row", subtitle: "1x4 icon and value strip") {
                 ZenMetricStrip(
                     values: [
                         ZenMetricValue(label: "Clicks", value: "694", tint: .zenAccent, iconSource: .hugeIcon(.cursorarrowClick2)),
@@ -78,7 +78,7 @@ struct MetricsShowcaseScreen: View {
                 )
             }
 
-            ZenCard(title: "Stat Row", subtitle: "Ranked list row with metrics") {
+            ShowcaseGroup(title: "Stat Row", subtitle: "Ranked list row with metrics") {
                 VStack(spacing: 0) {
                     Divider()
                     ZenStatRow(

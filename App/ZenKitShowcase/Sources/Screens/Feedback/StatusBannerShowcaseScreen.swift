@@ -4,7 +4,7 @@ import ZenKit
 struct StatusBannerShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Status Banner") {
-            ZenCard(title: "Tones", subtitle: "Critical, warning, and success") {
+            ShowcaseGroup(title: "Tones", subtitle: "Critical, warning, and success") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenStatusBanner(tone: .critical, message: "Invalid email or password.")
                     ZenStatusBanner(tone: .warning, message: "Connection looks unstable.")
@@ -12,7 +12,7 @@ struct StatusBannerShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Longer Messages", subtitle: "Multi-line banner text wrapping") {
+            ShowcaseGroup(title: "Longer Messages", subtitle: "Multi-line banner text wrapping") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenStatusBanner(
                         tone: .critical,

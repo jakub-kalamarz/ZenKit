@@ -6,15 +6,15 @@ struct PaginationShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Pagination") {
-            ZenCard(title: "Full", subtitle: "With page numbers") {
+            ShowcaseGroup(title: "Full", subtitle: "With page numbers") {
                 ZenPagination(currentPage: $currentPage, totalPages: 20, style: .full)
             }
 
-            ZenCard(title: "Simple", subtitle: "Just prev/next with label") {
+            ShowcaseGroup(title: "Simple", subtitle: "Just prev/next with label") {
                 ZenPagination(currentPage: $currentPage, totalPages: 20, style: .simple)
             }
 
-            ZenCard(title: "Few Pages", subtitle: "All numbers visible") {
+            ShowcaseGroup(title: "Few Pages", subtitle: "All numbers visible") {
                 ZenPagination(currentPage: .constant(3), totalPages: 5, style: .full)
             }
         }

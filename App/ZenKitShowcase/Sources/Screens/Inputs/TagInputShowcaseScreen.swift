@@ -8,15 +8,15 @@ struct TagInputShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Tag Input") {
-            ZenCard(title: "Basic", subtitle: "Add and remove tags") {
+            ShowcaseGroup(title: "Basic", subtitle: "Add and remove tags") {
                 ZenTagInput(tags: $skillTags, prompt: "Add skill…")
             }
 
-            ZenCard(title: "Empty", subtitle: "Starts with no tags") {
+            ShowcaseGroup(title: "Empty", subtitle: "Starts with no tags") {
                 ZenTagInput(tags: $labelTags, prompt: "Add label…")
             }
 
-            ZenCard(title: "Pre-populated", subtitle: "Project tags") {
+            ShowcaseGroup(title: "Pre-populated", subtitle: "Project tags") {
                 ZenTagInput(tags: $projectTags, prompt: "Add tag…")
             }
         }

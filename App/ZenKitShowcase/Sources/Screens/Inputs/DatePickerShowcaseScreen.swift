@@ -9,21 +9,21 @@ struct DatePickerShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Date Picker") {
-            ZenCard(title: "Date Only", subtitle: "Select a calendar date") {
+            ShowcaseGroup(title: "Date Only", subtitle: "Select a calendar date") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenDatePicker("Start date", selection: $startDate)
                     ZenDatePicker("Due date", selection: $dueDate)
                 }
             }
 
-            ZenCard(title: "Date & Time", subtitle: "Select date with time") {
+            ShowcaseGroup(title: "Date & Time", subtitle: "Select date with time") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenDatePicker("Reminder", selection: $reminderTime, displayedComponents: [.date, .hourAndMinute])
                     ZenDatePicker("Meeting", selection: $meetingDateTime, displayedComponents: [.date, .hourAndMinute])
                 }
             }
 
-            ZenCard(title: "Time Only", subtitle: "Select a time") {
+            ShowcaseGroup(title: "Time Only", subtitle: "Select a time") {
                 ZenDatePicker("Alarm time", selection: $reminderTime, displayedComponents: .hourAndMinute)
             }
         }

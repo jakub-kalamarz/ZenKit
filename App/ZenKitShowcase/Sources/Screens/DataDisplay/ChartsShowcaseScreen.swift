@@ -53,7 +53,7 @@ struct ChartsShowcaseScreen: View {
                 ZenStatTile(title: "Cache Hit Rate", value: String(format: "%.2f%%", 3.11 + Double(seed) * 1.7), deltaPercent: -74.5 + Double(seed) * 12, points: points.reversed())
             }
 
-            ZenCard(title: "Delta", subtitle: "Signed change with good/bad tint") {
+            ShowcaseGroup(title: "Delta", subtitle: "Signed change with good/bad tint") {
                 HStack(spacing: ZenSpacing.large) {
                     ZenDelta(percent: 43.0 - Double(seed) * 9)
                     ZenDelta(percent: -8.0 + Double(seed) * 3, increaseIsGood: false)
@@ -61,14 +61,14 @@ struct ChartsShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Sparkline") {
+            ShowcaseGroup(title: "Sparkline") {
                 ZenSparkline(points: points)
                     .frame(height: 36)
             }
 
             ZenAreaChartCard(title: "Total Requests", total: "10.84k", points: areaPoints)
 
-            ZenCard(title: "Bar Chart") {
+            ShowcaseGroup(title: "Bar Chart") {
                 ZenBarChart(points: barPoints, selection: $barSelection)
             }
 

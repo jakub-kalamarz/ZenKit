@@ -13,7 +13,7 @@ struct CalloutShowcaseScreen: View {
                 ZenCallout(icon: "xmark.octagon", message: "This action cannot be undone.", tone: .critical)
             }
 
-            ZenCard(title: "Segmented Progress", subtitle: "Step \(step) of 5") {
+            ShowcaseGroup(title: "Segmented Progress", subtitle: "Step \(step) of 5") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenSegmentedProgressBar(current: step, total: 5)
                     HStack {
@@ -23,13 +23,13 @@ struct CalloutShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Thinking Indicator") {
+            ShowcaseGroup(title: "Thinking Indicator") {
                 ZenThinkingIndicator(label: "Reviewing your plan")
             }
 
-            ZenCard(title: "Loading State View") {
+            ShowcaseGroup(title: "Loading State View") {
                 ZenLoadingStateView(message: "Restoring your secure session.")
-                    .frame(height: 180)
+                    .frame(height: 120)
             }
         }
     }

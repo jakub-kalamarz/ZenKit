@@ -8,7 +8,7 @@ struct FieldShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Field") {
-            ZenCard(title: "Field with Label", subtitle: "Label above the input control") {
+            ShowcaseGroup(title: "Field with Label", subtitle: "Label above the input control") {
                 ZenFieldGroup {
                     ZenField(label: "Email", message: "Used for account access") {
                         ZenTextInput(text: $email, prompt: "Email")
@@ -19,7 +19,7 @@ struct FieldShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Validation States", subtitle: "Invalid and disabled field states") {
+            ShowcaseGroup(title: "Validation States", subtitle: "Invalid and disabled field states") {
                 ZenFieldGroup {
                     ZenField(
                         label: "Handle",
@@ -39,7 +39,7 @@ struct FieldShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Field Section", subtitle: "Grouped fields with section title") {
+            ShowcaseGroup(title: "Field Section", subtitle: "Grouped fields with section title") {
                 ZenFieldSection(
                     title: "Profile",
                     subtitle: "Update the details shown across your workspace"

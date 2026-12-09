@@ -31,7 +31,8 @@ public struct ZenSection<Content: View, Header: View, Footer: View>: View {
             footer()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.zenSurfaceMuted)
+        // Standalone it is the screen's one surface; inside a card it steps down to the muted tone.
+        .background(parentCornerRadius == nil ? Color.zenSurface : Color.zenSurfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)

@@ -4,7 +4,7 @@ import ZenKit
 struct DisclosureShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Disclosure") {
-            ZenCard(title: "Basic", subtitle: "Collapsible content sections") {
+            ShowcaseGroup(title: "Basic", subtitle: "Collapsible content sections") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenDisclosure("Getting Started") {
                         Text("Follow the quick-start guide to configure your workspace and invite your first team member.")
@@ -27,7 +27,7 @@ struct DisclosureShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "With Icon", subtitle: "Leading icon variant") {
+            ShowcaseGroup(title: "With Icon", subtitle: "Leading icon variant") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenDisclosure(
                         "Advanced Settings",

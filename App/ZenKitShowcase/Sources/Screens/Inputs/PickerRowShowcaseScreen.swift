@@ -7,7 +7,7 @@ struct PickerRowShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Picker Row") {
-            ZenCard(title: "Basic Picker", subtitle: "Inline menu-driven selection") {
+            ShowcaseGroup(title: "Basic Picker", subtitle: "Inline menu-driven selection") {
                 VStack(spacing: ZenSpacing.small) {
                     ZenPickerRow(
                         title: "Language",

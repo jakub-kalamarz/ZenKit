@@ -6,7 +6,7 @@ struct TableOfContentsShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Table of Contents") {
-            ZenCard(title: "Basic", subtitle: "Section navigation with active indicator") {
+            ShowcaseGroup(title: "Basic", subtitle: "Section navigation with active indicator") {
                 ZenTableOfContents(
                     items: [
                         .init(id: "overview", label: "Overview"),

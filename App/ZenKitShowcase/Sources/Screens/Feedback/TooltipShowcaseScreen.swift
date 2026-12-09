@@ -4,7 +4,7 @@ import ZenKit
 struct TooltipShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Tooltip") {
-            ZenCard(title: "Basic", subtitle: "Long-press to show tooltip") {
+            ShowcaseGroup(title: "Basic", subtitle: "Long-press to show tooltip") {
                 HStack(spacing: ZenSpacing.large) {
                     ZenTooltip("This is a save button") {
                         ZenIcon(icon: .squareAndArrowDown)

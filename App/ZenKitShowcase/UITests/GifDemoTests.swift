@@ -128,7 +128,10 @@ final class GifDemoTests: XCTestCase {
 
     func test_textInput() {
         open("textInput")
-        type("!", into: "Email")
+        type("alex", into: "Work email")
+        let field = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Work email")).firstMatch
+        field.typeText("@zenkit.dev")
+        pause(1)
         tapOutside()
         finish()
     }

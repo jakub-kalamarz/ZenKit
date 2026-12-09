@@ -4,7 +4,7 @@ import ZenKit
 struct EmptyStateShowcaseScreen: View {
     var body: some View {
         ShowcaseScreen(title: "Empty State") {
-            ZenCard(title: "With Icon", subtitle: "Icon, title, description, and action") {
+            ShowcaseGroup(title: "With Icon", subtitle: "Icon, title, description, and action") {
                 ZenEmpty {
                     ZenEmptyHeader {
                         ZenEmptyMedia(variant: .icon) {
@@ -24,7 +24,7 @@ struct EmptyStateShowcaseScreen: View {
                 .padding(.vertical, ZenSpacing.medium)
             }
 
-            ZenCard(title: "Error State", subtitle: "Critical empty state with retry") {
+            ShowcaseGroup(title: "Error State", subtitle: "Critical empty state with retry") {
                 ZenEmpty {
                     ZenEmptyHeader {
                         ZenEmptyMedia(variant: .icon) {
@@ -44,7 +44,7 @@ struct EmptyStateShowcaseScreen: View {
                 .padding(.vertical, ZenSpacing.medium)
             }
 
-            ZenCard(title: "No Content", subtitle: "Empty state prompting action") {
+            ShowcaseGroup(title: "No Content", subtitle: "Empty state prompting action") {
                 ZenEmpty {
                     ZenEmptyHeader {
                         ZenEmptyMedia(variant: .icon) {

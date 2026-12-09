@@ -107,7 +107,7 @@ struct SelectCardShowcaseScreen: View {
 
     var body: some View {
         ShowcaseScreen(title: "Select Card") {
-            ZenCard(title: "Vertical Plans", subtitle: "Simple single-choice cards for short plan lists") {
+            ShowcaseGroup(title: "Vertical Plans", subtitle: "Simple single-choice cards for short plan lists") {
                 VStack(spacing: ZenSpacing.medium) {
                     ZenSelectCard(
                         title: "Plus",
@@ -127,7 +127,7 @@ struct SelectCardShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Feature Grid", subtitle: "Use with a regular grid when options should stay visible") {
+            ShowcaseGroup(title: "Feature Grid", subtitle: "Use with a regular grid when options should stay visible") {
                 LazyVGrid(columns: featureColumns, spacing: ZenSpacing.medium) {
                     ForEach(Feature.allCases, id: \.self) { feature in
                         ZenSelectCard(
@@ -142,7 +142,7 @@ struct SelectCardShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Pricing", subtitle: "Longer labels still read clearly in stacked radio-card layouts") {
+            ShowcaseGroup(title: "Pricing", subtitle: "Longer labels still read clearly in stacked radio-card layouts") {
                 VStack(spacing: ZenSpacing.medium) {
                     ForEach(Plan.allCases, id: \.self) { plan in
                         ZenSelectCard(
@@ -156,7 +156,7 @@ struct SelectCardShowcaseScreen: View {
                 }
             }
 
-            ZenCard(title: "Payment Methods", subtitle: "Rich cards and a compact CTA row can share the same primitive") {
+            ShowcaseGroup(title: "Payment Methods", subtitle: "Rich cards and a compact CTA row can share the same primitive") {
                 VStack(spacing: ZenSpacing.medium) {
                     ForEach(PaymentMethod.allCases, id: \.self) { method in
                         ZenSelectCard(
