@@ -30,7 +30,7 @@ public struct ZenLink<Label: View>: View {
                 .foregroundStyle(resolvedColor)
                 .underline(variant == .inline)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ZenPressableStyle(scale: 0.97, highlight: false))
     }
 
     private var resolvedColor: Color {

@@ -2,6 +2,8 @@ import SwiftUI
 
 public struct ZenDisclosure<Content: View>: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
     @State private var isExpanded: Bool
 
     private let title: LocalizedStringKey
@@ -32,7 +34,8 @@ public struct ZenDisclosure<Content: View>: View {
 
         VStack(spacing: 0) {
             Button {
-                withAnimation(.spring(duration: 0.25)) {
+                ZenHapticEngine.perform(.toggleChange, haptics: hapticsOverride)
+                withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) {
                     isExpanded.toggle()
                 }
             } label: {
@@ -78,6 +81,7 @@ public struct ZenDisclosure<Content: View>: View {
                 content()
                     .environment(\.zenContainerCornerRadius, cornerRadius)
                     .padding(ZenSpacing.medium)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .background(Color.zenSurface)

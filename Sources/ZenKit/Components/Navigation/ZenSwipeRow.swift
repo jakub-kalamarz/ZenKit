@@ -34,6 +34,9 @@ public struct ZenSwipeRow<Content: View>: View {
 
     @State private var offset: CGFloat = 0
     @State private var isSwiped: Bool = false
+    @State private var isArmed: Bool = false
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let trailingActions: [ZenSwipeAction]
     private let content: () -> Content
@@ -71,6 +74,8 @@ public struct ZenSwipeRow<Content: View>: View {
                             VStack(spacing: 4) {
                                 ZenIcon(source: action.icon, size: 16)
                                     .font(.system(size: 16, weight: .medium))
+                                    .scaleEffect(isArmed ? 1.2 : 1)
+                                    .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: isArmed)
                                 Text(action.label)
                                     .font(.zenGroup)
                             }
@@ -107,8 +112,15 @@ public struct ZenSwipeRow<Content: View>: View {
                             } else if isSwiped {
                                 offset = min(maxOffset + translation, 0)
                             }
+                            // Same threshold as onEnded: armed when releasing would open the actions.
+                            let armed = isSwiped ? offset < -36 : translation < -36
+                            if armed != isArmed {
+                                isArmed = armed
+                                ZenHapticEngine.perform(.limitReached, haptics: hapticsOverride)
+                            }
                         }
                         .onEnded { value in
+                            isArmed = false
                             let translation = value.translation.width
                             withAnimation(.spring(duration: 0.3)) {
                                 if translation < -36 {

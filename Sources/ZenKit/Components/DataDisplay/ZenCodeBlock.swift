@@ -5,6 +5,8 @@ public struct ZenCodeBlock: View {
     private let language: String?
     private let showLineNumbers: Bool
     @State private var copied = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(_ code: String, language: String? = nil, showLineNumbers: Bool = false) {
         self.code = code
@@ -66,6 +68,8 @@ public struct ZenCodeBlock: View {
                     ZenIcon(icon: copied ? .checkmark : .docOnDoc, size: 16)
                         .font(.system(size: 11, weight: .medium))
                         .frame(width: 16, height: 16)
+                        .id(copied)
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
                     Text(copied ? "Copied" : "Copy")
                         .font(.zen(.group, weight: .medium))
                 }
@@ -111,9 +115,11 @@ public struct ZenCodeBlock: View {
         NSPasteboard.general.setString(code, forType: .string)
         #endif
 
-        withAnimation { copied = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            withAnimation { copied = false }
+        ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
+        let anim = ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)
+        withAnimation(anim) { copied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation(anim) { copied = false }
         }
     }
 }

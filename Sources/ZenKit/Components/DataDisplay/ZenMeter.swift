@@ -8,6 +8,7 @@ public struct ZenMeter: View {
     private let customValue: String?
     private let showValue: Bool
     private let tint: Color?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         value: Double,
@@ -58,11 +59,13 @@ public struct ZenMeter: View {
                         .font(.zen(.body2, weight: .medium))
                         .foregroundStyle(Color.zenTextPrimary)
                         .monospacedDigit()
+                        .contentTransition(.numericText(value: fraction))
                 }
             }
 
             ZenProgressBar(progress: fraction, tint: tint)
         }
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: fraction)
     }
 }
 

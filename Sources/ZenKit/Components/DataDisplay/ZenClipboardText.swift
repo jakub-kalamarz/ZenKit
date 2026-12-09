@@ -5,6 +5,8 @@ public struct ZenClipboardText: View {
     private let text: String
     private let size: ZenClipboardTextSize
     @State private var copied = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public enum ZenClipboardTextSize: Sendable {
         case sm
@@ -85,6 +87,8 @@ public struct ZenClipboardText: View {
             ZenIcon(icon: copied ? .checkmark : .docOnDoc, size: 16)
                 .font(.zen(.group, weight: .medium))
                 .foregroundStyle(copied ? Color.zenSuccess : Color.zenTextMuted)
+                .id(copied)
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
         }
         .buttonStyle(.plain)
     }
@@ -97,14 +101,12 @@ public struct ZenClipboardText: View {
         NSPasteboard.general.setString(text, forType: .string)
         #endif
 
-        withAnimation {
-            copied = true
-        }
+        ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
+        let anim = ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)
+        withAnimation(anim) { copied = true }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            withAnimation {
-                copied = false
-            }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation(anim) { copied = false }
         }
     }
 

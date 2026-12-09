@@ -30,7 +30,7 @@ public struct ZenNavigationButtonRow<Trailing: View>: View {
         Button(action: action) {
             row
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ZenPressableStyle())
     }
 }
 

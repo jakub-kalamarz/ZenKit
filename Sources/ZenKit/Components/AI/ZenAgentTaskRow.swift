@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct ZenAgentTaskRow: View {
     public let task: ZenAgentTask
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(task: ZenAgentTask) {
         self.task = task
@@ -30,17 +31,20 @@ public struct ZenAgentTaskRow: View {
                 ZenProgressBar(progress: min(max(progress, 0), 1))
             }
         }
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: task.state)
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var statusIcon: some View {
         switch task.state {
-        case .running: ZenSpinner(size: .small)
-        case .queued: ZenIcon(icon: .clock, size: 14).foregroundStyle(Color.zenTextMuted)
-        case .completed: ZenIcon(icon: .checkmarkCircleFill, size: 14).foregroundStyle(Color.zenSuccess)
-        case .failed: ZenIcon(icon: .exclamationmarkTriangleFill, size: 14).foregroundStyle(Color.zenCritical)
+        case .running: ZenSpinner(size: .small).transition(Self.iconTransition)
+        case .queued: ZenIcon(icon: .clock, size: 14).foregroundStyle(Color.zenTextMuted).transition(Self.iconTransition)
+        case .completed: ZenIcon(icon: .checkmarkCircleFill, size: 14).foregroundStyle(Color.zenSuccess).transition(Self.iconTransition)
+        case .failed: ZenIcon(icon: .exclamationmarkTriangleFill, size: 14).foregroundStyle(Color.zenCritical).transition(Self.iconTransition)
         }
     }
+
+    fileprivate static let iconTransition = AnyTransition.scale(scale: 0.5).combined(with: .opacity)
 
     private var statusTitle: String {
         switch task.state {
@@ -58,6 +62,7 @@ public struct ZenAgentTaskRow: View {
 
 public struct ZenAgentToolChip: View {
     public let toolCall: ZenAgentToolCall
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(toolCall: ZenAgentToolCall) { self.toolCall = toolCall }
 
@@ -80,19 +85,20 @@ public struct ZenAgentToolChip: View {
         .background(Color.zenSurfaceMuted)
         .clipShape(.capsule)
         .overlay { Capsule().strokeBorder(Color.zenBorderSubtle, lineWidth: 1) }
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: toolCall.state)
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var stateSymbol: some View {
         switch toolCall.state {
         case .running:
-            ZenSpinner(size: .small)
+            ZenSpinner(size: .small).transition(ZenAgentTaskRow.iconTransition)
         case .queued:
-            ZenIcon(icon: .clock, size: 11).foregroundStyle(Color.zenTextMuted)
+            ZenIcon(icon: .clock, size: 11).foregroundStyle(Color.zenTextMuted).transition(ZenAgentTaskRow.iconTransition)
         case .completed:
-            ZenIcon(icon: .checkmark, size: 11).foregroundStyle(Color.zenSuccess)
+            ZenIcon(icon: .checkmark, size: 11).foregroundStyle(Color.zenSuccess).transition(ZenAgentTaskRow.iconTransition)
         case .failed:
-            ZenIcon(icon: .exclamationmark, size: 11).foregroundStyle(Color.zenCritical)
+            ZenIcon(icon: .exclamationmark, size: 11).foregroundStyle(Color.zenCritical).transition(ZenAgentTaskRow.iconTransition)
         }
     }
 }

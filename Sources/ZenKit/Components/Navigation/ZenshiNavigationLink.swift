@@ -23,5 +23,6 @@ public struct ZenNavigationLink<Destination: View, Label: View>: View {
         } label: {
             label()
         }
+        .buttonStyle(ZenPressableStyle(highlight: false))
     }
 }

@@ -31,6 +31,10 @@ public struct ZenCommandPalette: View {
     private let placeholder: String
     @State private var query = ""
     @State private var highlightedIndex = 0
+    @State private var appeared = false
+    @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(
         isPresented: Binding<Bool>,
@@ -67,7 +71,7 @@ public struct ZenCommandPalette: View {
         #if DEBUG
         #endif
         ZStack {
-            Color.black.opacity(0.3)
+            Color.black.opacity(appeared ? 0.3 : 0)
                 .ignoresSafeArea()
                 .onTapGesture { dismiss() }
 
@@ -94,6 +98,11 @@ public struct ZenCommandPalette: View {
             .padding(.horizontal, 24)
             .padding(.top, 80)
             .frame(maxHeight: .infinity, alignment: .top)
+            .scaleEffect(appeared ? 1 : 0.96, anchor: .top)
+            .opacity(appeared ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) { appeared = true }
         }
     }
 
@@ -107,6 +116,14 @@ public struct ZenCommandPalette: View {
                 .font(.zenBody)
                 .foregroundStyle(Color.zenTextPrimary)
                 .textFieldStyle(.plain)
+                .focused($searchFocused)
+                .onKeyPress(.downArrow) { moveHighlight(1); return .handled }
+                .onKeyPress(.upArrow) { moveHighlight(-1); return .handled }
+                .onKeyPress(.return) {
+                    guard flatItems.indices.contains(highlightedIndex) else { return .ignored }
+                    run(flatItems[highlightedIndex])
+                    return .handled
+                }
                 .onChange(of: query) { _ in
                     highlightedIndex = 0
                 }
@@ -159,8 +176,7 @@ public struct ZenCommandPalette: View {
 
     private func commandRow(_ item: ZenCommandItem) -> some View {
         Button {
-            item.action()
-            dismiss()
+            run(item)
         } label: {
             HStack(spacing: ZenSpacing.small) {
                 if let icon = item.icon {
@@ -188,9 +204,26 @@ public struct ZenCommandPalette: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+            .background(Color.zenSurfaceMuted.opacity(flatItems.firstIndex { $0.id == item.id } == highlightedIndex ? 1 : 0))
+            .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: highlightedIndex)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    private var flatItems: [ZenCommandItem] { groupedItems.flatMap { $0.1 } }
+
+    private func moveHighlight(_ delta: Int) {
+        let count = flatItems.count
+        guard count > 0 else { return }
+        highlightedIndex = (highlightedIndex + delta + count) % count
+        ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+    }
+
+    private func run(_ item: ZenCommandItem) {
+        ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
+        item.action()
+        dismiss()
     }
 
     private func dismiss() {

@@ -6,6 +6,7 @@ public struct ZenSensitiveInput: View {
     private let label: String?
     @State private var isRevealed = false
     @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         text: Binding<String>,
@@ -54,6 +55,7 @@ public struct ZenSensitiveInput: View {
                 RoundedRectangle(cornerRadius: ZenRadius.small, style: .continuous)
                     .strokeBorder(isFocused ? Color.zenPrimary : Color.zenBorderSubtle, lineWidth: isFocused ? 1.5 : 1)
             )
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: isFocused)
             .zenControlSurfaceShadow()
             .contentShape(RoundedRectangle(cornerRadius: ZenRadius.small, style: .continuous))
             .onTapGesture {

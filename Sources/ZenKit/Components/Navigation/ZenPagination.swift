@@ -12,6 +12,7 @@ public struct ZenPagination: View {
     private let onPageChange: ((Int) -> Void)?
 
     @Namespace private var selectionNamespace
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(
         currentPage: Binding<Int>,
@@ -98,6 +99,9 @@ public struct ZenPagination: View {
 
     private func setPage(_ page: Int) {
         let clamped = min(max(page, 1), totalPages)
+        if clamped != currentPage {
+            ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+        }
         withAnimation(.easeInOut(duration: 0.25)) {
             currentPage = clamped
         }

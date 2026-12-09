@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct ZenRating: View {
     @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var value: Int
     private let maximum: Int
@@ -31,6 +32,12 @@ public struct ZenRating: View {
                         starIcon(for: i)
                     }
                     .buttonStyle(.plain)
+                    .keyframeAnimator(initialValue: CGFloat(1), trigger: value) { view, scale in
+                        view.scaleEffect(value == i && !ZenMotionPolicy.isReduced(reduceMotion) ? scale : 1)
+                    } keyframes: { _ in
+                        SpringKeyframe(1.25, duration: 0.12)
+                        SpringKeyframe(1, duration: 0.2)
+                    }
                 } else {
                     starIcon(for: i)
                 }
@@ -42,7 +49,7 @@ public struct ZenRating: View {
         guard value != newValue else { return }
 
         ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
-        value = newValue
+        withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) { value = newValue }
     }
 
     @ViewBuilder

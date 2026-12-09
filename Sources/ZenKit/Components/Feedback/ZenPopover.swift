@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct ZenPopover<Trigger: View, Content: View>: View {
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
     @State private var isPresented = false
     private let trigger: Trigger
     private let content: Content
@@ -17,6 +18,7 @@ public struct ZenPopover<Trigger: View, Content: View>: View {
         #if DEBUG
         #endif
         Button {
+            ZenHapticEngine.perform(.buttonPress, haptics: hapticsOverride)
             isPresented.toggle()
         } label: {
             trigger

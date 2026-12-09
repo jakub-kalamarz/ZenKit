@@ -20,6 +20,8 @@ public struct ZenCombobox: View {
     @State private var searchText = ""
     @State private var isExpanded = false
     @FocusState private var isFocused: Bool
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         selection: Binding<Set<String>>,
@@ -57,8 +59,10 @@ public struct ZenCombobox: View {
                 if isExpanded {
                     Divider()
                         .foregroundStyle(Color.zenBorderSubtle)
+                        .transition(.opacity)
 
                     optionsList
+                        .zenPopTransition(anchor: .top)
                 }
             }
             .background(Color.zenSurface)
@@ -96,13 +100,13 @@ public struct ZenCombobox: View {
                     .foregroundStyle(Color.zenTextPrimary)
                     .focused($isFocused)
                     .onChange(of: isFocused) { focused in
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion)) {
                             if focused { isExpanded = true }
                         }
                     }
 
                 Button {
-                    withAnimation(.easeOut(duration: 0.15)) {
+                    withAnimation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion)) {
                         if isExpanded {
                             isExpanded = false
                             isFocused = false
@@ -173,6 +177,7 @@ public struct ZenCombobox: View {
     }
 
     private func toggleSelection(_ option: ZenComboboxOption) {
+        ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
         if selection.contains(option.id) {
             selection.remove(option.id)
         } else {

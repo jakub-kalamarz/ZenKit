@@ -46,6 +46,8 @@ public struct ZenSidebar<Header: View, Footer: View>: View {
     private let footer: Footer?
 
     @State private var expandedSections: Set<String> = []
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let expandedWidth: CGFloat = 260
     private let collapsedWidth: CGFloat = 57
@@ -145,8 +147,11 @@ public struct ZenSidebar<Header: View, Footer: View>: View {
                         expandedSections.insert(item.id)
                     }
                 }
-            } else {
-                selectedId = item.id
+            } else if selectedId != item.id {
+                ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                withAnimation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion)) {
+                    selectedId = item.id
+                }
             }
         } label: {
             HStack(spacing: ZenSpacing.small) {
@@ -193,7 +198,7 @@ public struct ZenSidebar<Header: View, Footer: View>: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ZenPressableStyle(highlight: false))
         .accessibilityLabel(item.label)
 
         return AnyView(VStack(alignment: .leading, spacing: 1) {

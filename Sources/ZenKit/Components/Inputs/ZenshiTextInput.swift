@@ -29,6 +29,9 @@ public struct ZenTextInput: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
     @Binding private var text: String
     @FocusState private var isFocused: Bool
+    @State private var shakeCount = 0
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let prompt: LocalizedStringKey
     private let leadingIcon: ZenIconSource?
@@ -129,12 +132,23 @@ public struct ZenTextInput: View {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: text)
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: hasFocus)
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: state)
             .opacity(state == .disabled ? 0.6 : 1)
+            .zenShake(trigger: shakeCount)
 
             if let message {
                 Text(message)
                     .font(.zenGroup)
                     .foregroundStyle(state == .invalid ? Color.zenCritical : Color.zenTextMuted)
+                    .transition(.opacity.combined(with: .offset(y: -4)))
+            }
+        }
+        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: message != nil)
+        .onChange(of: state) { _, newState in
+            if newState == .invalid {
+                shakeCount += 1
+                ZenHapticEngine.perform(.validationError, haptics: hapticsOverride)
             }
         }
     }

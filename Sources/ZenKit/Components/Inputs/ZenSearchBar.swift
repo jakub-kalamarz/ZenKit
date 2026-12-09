@@ -3,6 +3,7 @@ import SwiftUI
 public struct ZenSearchBar: View {
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
     @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let prompt: LocalizedStringKey
     private let focusOnAppear: Bool
@@ -41,8 +42,11 @@ public struct ZenSearchBar: View {
                         .foregroundStyle(Color.zenTextMuted)
                 }
                 .buttonStyle(.plain)
+                .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
         }
+        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: text.isEmpty)
+        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: isFocused)
         .padding(.vertical, 8)
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity)

@@ -8,6 +8,7 @@ public struct ZenStatTile: View {
     private let deltaPercent: Double?
     private let points: [Double]
     private let onMenu: (() -> Void)?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - title: Metric name.
@@ -54,6 +55,8 @@ public struct ZenStatTile: View {
                         .foregroundStyle(Color.zenTextPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .contentTransition(.numericText())
+                        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: value)
                     if let deltaPercent { ZenDelta(percent: deltaPercent) }
                 }
 

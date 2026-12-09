@@ -16,6 +16,7 @@ public struct ZenBreadcrumbItem: Identifiable {
 
 public struct ZenBreadcrumbs: View {
     private let items: [ZenBreadcrumbItem]
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(items: [ZenBreadcrumbItem]) {
         self.items = items
@@ -33,10 +34,13 @@ public struct ZenBreadcrumbs: View {
                 }
 
                 if let action = item.action, index < items.count - 1 {
-                    Button(action: action) {
+                    Button {
+                        ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                        action()
+                    } label: {
                         breadcrumbLabel(item: item, isCurrent: false)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ZenPressableStyle(scale: 0.96, highlight: false))
                 } else {
                     breadcrumbLabel(item: item, isCurrent: index == items.count - 1)
                 }

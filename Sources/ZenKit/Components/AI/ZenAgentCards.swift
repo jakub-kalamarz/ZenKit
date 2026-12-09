@@ -4,6 +4,8 @@ public struct ZenAgentApprovalCard: View {
     public let approval: ZenAgentApproval
     @Binding private var selectedOptionID: String?
     private let onAction: (String) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(approval: ZenAgentApproval, selectedOptionID: Binding<String?>, onAction: @escaping (String) -> Void) {
         self.approval = approval
@@ -17,7 +19,10 @@ public struct ZenAgentApprovalCard: View {
                 .font(.zen(.body, weight: .semibold))
                 .foregroundStyle(Color.zenTextPrimary)
             ForEach(approval.options) { option in
-                Button(action: { selectedOptionID = option.id }) {
+                Button(action: {
+                    if selectedOptionID != option.id { ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride) }
+                    selectedOptionID = option.id
+                }) {
                     HStack(spacing: ZenSpacing.small) {
                         ZenIcon(icon: selectedOptionID == option.id ? .checkmarkCircleFill : .circle, size: 16)
                             .foregroundStyle(selectedOptionID == option.id ? Color.zenPrimary : Color.zenTextMuted)
@@ -37,6 +42,7 @@ public struct ZenAgentApprovalCard: View {
                 actionButton(approval.continueAction)
             }
         }
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: selectedOptionID)
     }
 
     @ViewBuilder private func actionButton(_ action: ZenAgentAction) -> some View {
@@ -98,6 +104,6 @@ public struct ZenAgentContextCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ZenPressableStyle(highlight: false))
     }
 }

@@ -18,6 +18,8 @@ public struct ZenAutocomplete: View {
     private let onSelect: (ZenAutocompleteItem) -> Void
     @State private var isExpanded = false
     @FocusState private var isFocused: Bool
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         text: Binding<String>,
@@ -55,7 +57,7 @@ public struct ZenAutocomplete: View {
                     .padding(.horizontal, 12)
                     .frame(minHeight: ZenTheme.current.resolvedMetrics.controlHeight)
                     .onChange(of: isFocused) { focused in
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion)) {
                             isExpanded = focused
                         }
                     }
@@ -63,11 +65,13 @@ public struct ZenAutocomplete: View {
                 if isExpanded && !filteredItems.isEmpty {
                     Divider()
                         .foregroundStyle(Color.zenBorderSubtle)
+                        .transition(.opacity)
 
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(filteredItems) { item in
                                 Button {
+                                    ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
                                     text = item.label
                                     onSelect(item)
                                     isFocused = false
@@ -84,6 +88,7 @@ public struct ZenAutocomplete: View {
                         }
                     }
                     .frame(maxHeight: 200)
+                    .zenPopTransition(anchor: .top)
                 }
             }
             .background(Color.zenSurface)

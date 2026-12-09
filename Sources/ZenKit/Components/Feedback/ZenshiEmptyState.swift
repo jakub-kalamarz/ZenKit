@@ -1,5 +1,25 @@
 import SwiftUI
 
+/// Gentle one-shot entrance (fade + rise), staggered by `delay`.
+private struct ZenEmptyAppear: ViewModifier {
+    let delay: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
+    func body(content: Content) -> some View {
+        let reduced = ZenMotionPolicy.isReduced(reduceMotion)
+        content
+            .opacity(appeared || reduced ? 1 : 0)
+            .offset(y: appeared || reduced ? 0 : 8)
+            .onAppear {
+                guard !appeared else { return }
+                withAnimation(ZenMotionPolicy.animation(.zenSnappy.delay(delay), reduceMotion: reduceMotion)) {
+                    appeared = true
+                }
+            }
+    }
+}
+
 public enum ZenEmptyMediaVariant {
     case `default`
     case icon
@@ -74,6 +94,7 @@ public struct ZenEmptyMedia<Content: View>: View {
                     .background(Circle().fill(Color.zenPrimarySubtle))
             }
         }
+        .modifier(ZenEmptyAppear(delay: 0))
     }
 }
 
@@ -91,6 +112,7 @@ public struct ZenEmptyTitle<Content: View>: View {
             .font(.zen(.title, weight: .bold))
             .foregroundStyle(Color.zenTextPrimary)
             .multilineTextAlignment(.center)
+            .modifier(ZenEmptyAppear(delay: 0.06))
     }
 }
 
@@ -108,6 +130,7 @@ public struct ZenEmptyDescription<Content: View>: View {
             .font(.zenGroup)
             .foregroundStyle(Color.zenTextMuted)
             .multilineTextAlignment(.center)
+            .modifier(ZenEmptyAppear(delay: 0.12))
     }
 }
 

@@ -6,6 +6,7 @@ public struct ZenDatePicker: View {
     private let title: LocalizedStringKey
     @Binding private var selection: Date
     private let displayedComponents: DatePickerComponents
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     public init(_ title: LocalizedStringKey, selection: Binding<Date>, displayedComponents: DatePickerComponents = .date) {
         self.title = title
@@ -27,7 +28,13 @@ public struct ZenDatePicker: View {
 
             Spacer(minLength: ZenSpacing.small)
 
-            DatePicker("", selection: $selection, displayedComponents: displayedComponents)
+            DatePicker("", selection: Binding(
+                get: { selection },
+                set: { // setter runs only for user picks, not programmatic changes
+                    selection = $0
+                    ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
+                }
+            ), displayedComponents: displayedComponents)
                 .labelsHidden()
                 .datePickerStyle(.compact)
                 .tint(Color.zenPrimary)

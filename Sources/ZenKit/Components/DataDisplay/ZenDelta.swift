@@ -23,6 +23,7 @@ public struct ZenDelta: View {
     private let percent: Double
     private let increaseIsGood: Bool
     private let size: Size
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - percent: Signed percent change (e.g. `43.0` or `-74.5`).
@@ -44,7 +45,9 @@ public struct ZenDelta: View {
             Text(magnitude)
                 .font(textFont)
                 .monospacedDigit()
+                .contentTransition(.numericText(value: percent))
         }
+        .animation(ZenMotionPolicy.animation(.zenSnappy, reduceMotion: reduceMotion), value: percent)
         .foregroundStyle(good ? Color.zenSuccess : Color.zenCritical)
         .lineLimit(1)
     }

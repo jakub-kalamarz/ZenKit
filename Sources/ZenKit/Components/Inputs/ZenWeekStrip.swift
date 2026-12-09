@@ -4,6 +4,7 @@ public struct ZenWeekStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
     @Environment(\.calendar) private var calendar
+    @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     private enum SelectionMode {
         case single(Binding<Date>)
@@ -168,6 +169,7 @@ public struct ZenWeekStrip: View {
             && date <= calendar.startOfDay(for: range.upperBound)
 
         return Button {
+            ZenHapticEngine.perform(.selectionChange, haptics: hapticsOverride)
             selectDay(date)
         } label: {
             VStack(spacing: 2) {
