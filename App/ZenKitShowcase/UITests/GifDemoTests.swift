@@ -138,9 +138,16 @@ final class GifDemoTests: XCTestCase {
 
     func test_toggle() {
         open("toggle")
-        tap("Marketing emails", index: 0, wait: 0.8)
-        tap("Push notifications", index: 0, wait: 0.8)
-        tap("Marketing emails", index: 0, wait: 0.8)
+        // Tapping a Toggle's label doesn't flip it on iOS; tap the switch itself.
+        for index in [1, 0, 1] {
+            let toggle = app.switches.element(boundBy: index)
+            if toggle.waitForExistence(timeout: 3) {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            } else {
+                XCTFail("No switch #\(index)")
+            }
+            pause(0.8)
+        }
         finish()
     }
 

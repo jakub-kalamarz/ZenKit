@@ -15,7 +15,9 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/jakub-kalamarz/ZenAvatar.git", from: "2.0.0")
+        .package(url: "https://github.com/jakub-kalamarz/ZenAvatar.git", from: "2.0.0"),
+        // Docs only: `swift package generate-documentation`. Not linked into ZenKit.
+        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.4.0"),
     ],
     targets: [
         .target(

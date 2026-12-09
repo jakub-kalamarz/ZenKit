@@ -34,9 +34,14 @@ public struct ZenTable<Row: Identifiable>: View {
     private let maxHeight: CGFloat?
     @Binding private var selection: Set<Row.ID>
 
-    /// - Parameter maxHeight: When set, rows scroll internally above this height;
-    ///   when `nil` (default) the table sizes to its content and the enclosing
-    ///   scroll view handles overflow.
+    /// - Parameters:
+    ///   - rows: The rows to display.
+    ///   - columns: Column definitions, in display order.
+    ///   - selectable: Shows a checkbox column for selecting rows.
+    ///   - selection: IDs of the selected rows.
+    ///   - maxHeight: When set, rows scroll internally above this height;
+    ///     when `nil` (default) the table sizes to its content and the enclosing
+    ///     scroll view handles overflow.
     public init(
         rows: [Row],
         columns: [ZenTableColumn<Row>],
