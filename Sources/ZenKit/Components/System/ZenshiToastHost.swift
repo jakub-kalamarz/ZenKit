@@ -365,7 +365,7 @@ private struct ZenToastCard: View {
     let onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.zenHapticsOverride) private var hapticsOverride
 
     @State private var dragOffset: CGSize = .zero
@@ -387,7 +387,8 @@ private struct ZenToastCard: View {
     static let closingSpring = Animation.interpolatingSpring(stiffness: 380, damping: 36)
 
     var body: some View {
-        let shape = ZenToastPillShape()
+        let cornerRadius = ZenTheme.current.resolvedCornerRadius(for: .container)
+        let shape = ZenToastPillShape(progress: morph, openRadius: cornerRadius)
 
         ZStack(alignment: contentAlignment) {
             ZenToastMorphLayout(progress: morph) {
@@ -398,7 +399,6 @@ private struct ZenToastCard: View {
                     .offset(x: max(0, 1 - morph) * -12)
                     .background(sizeReader)
             }
-            .overlay(alignment: .bottom) { progressBar }
             // Pinned to its natural height so squashing the card below it never feeds back into
             // the measurement. A card behind the stack keeps its own width too: it is clipped
             // to the front card's width instead of re-wrapping its (fading) text.
@@ -411,10 +411,12 @@ private struct ZenToastCard: View {
         // Snaps, never animates: SwiftUI tweens a width that switches between natural and fixed
         // from the wrong size, flashing the card full-row wide.
         .animation(nil, value: displayWidth)
-        .background(Color.zenSurface)
+        .background(cardBackground)
         .clipShape(shape)
-        .overlay(shape.stroke(ringColor, lineWidth: 1))
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.45 : 0.14), radius: 6, x: 0, y: 4)
+        .overlay(shape.strokeBorder(borderColor, lineWidth: borderWidth))
+        .zenContainerCornerRadius(cornerRadius)
+        .shadow(color: Color.black.opacity(0.10), radius: 12, x: 0, y: 8)
+        .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
         .keyframeAnimator(initialValue: CGSize.zero, trigger: kickTrigger) { view, kick in
             view.offset(kick)
         } keyframes: { _ in
@@ -536,25 +538,17 @@ private struct ZenToastCard: View {
     }
 
     private var content: some View {
-        Group {
-            if toast.actions.isEmpty && !showsClose {
-                copy
-            } else {
-                // Ding wraps the buttons under the copy once they no longer fit beside it.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        copy
-                        controls
-                    }
-                    VStack(alignment: .trailing, spacing: 0) {
-                        copy.frame(maxWidth: .infinity, alignment: .leading)
-                        controls
-                    }
-                    .padding(.bottom, 10)
+        HStack(alignment: .top, spacing: 0) {
+            copy
+            if showsClose {
+                ZenToastCloseButton {
+                    playHaptic(.impact(.light))
+                    onDismiss()
                 }
+                .padding(.top, 7)
             }
         }
-        .padding(.trailing, 8)
+        .padding(.trailing, showsClose ? 7 : 16)
         .frame(minHeight: Self.side)
         .opacity(contentOpacity)
         .allowsHitTesting(contentOpacity == 1)
@@ -562,72 +556,79 @@ private struct ZenToastCard: View {
     }
 
     private var copy: some View {
-        ZStack(alignment: .leading) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(toast.title)
-                    .font(.zen(.body, weight: .semibold))
-                    .foregroundStyle(Color.zenTextPrimary)
-                    .lineLimit(isSingleLine ? 1 : nil)
-                    .truncationMode(.tail)
-                    .accessibilityIdentifier(ZenAccessibilityID.Toast.title)
+        VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
+            ZStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
+                    Text(toast.title)
+                        .font(.zen(.body, weight: .medium))
+                        .foregroundStyle(titleColor)
+                        // A one-line toast stays one line: a long name plus a
+                        // long item would otherwise wrap and undo the layout.
+                        .lineLimit(isSingleLine ? 1 : nil)
+                        .truncationMode(.tail)
+                        .accessibilityIdentifier(ZenAccessibilityID.Toast.title)
 
-                if let message = toast.message {
-                    Text(message)
-                        .font(.zenBody2)
-                        .foregroundStyle(Color.zenTextPrimary.opacity(0.65))
+                    if let message = toast.message {
+                        Text(message)
+                            .font(.zenBody)
+                            .foregroundStyle(Color.zenTextPrimary.opacity(0.7))
+                    }
                 }
+                .id(CopyKey(title: toast.title, message: toast.message))
+                // The old copy rolls up and out while the new one rises in.
+                .transition(.asymmetric(
+                    insertion: .offset(y: 12).combined(with: .opacity),
+                    removal: .offset(y: -12).combined(with: .opacity)
+                ))
             }
-            .id(CopyKey(title: toast.title, message: toast.message))
-            // Ding rolls the old copy up and out while the new one rises in.
-            .transition(.asymmetric(
-                insertion: .offset(y: 12).combined(with: .opacity),
-                removal: .offset(y: -12).combined(with: .opacity)
-            ))
+
+            if !toast.actions.isEmpty {
+                actionsRow
+            }
+
+            if let progress = toast.progress {
+                ZenToastProgressBar(progress: progress, tintColor: tintColor, subtleColor: subtleColor)
+                    .padding(.top, ZenSpacing.xSmall)
+            }
         }
-        .padding(.vertical, 12)
-        .padding(.trailing, 6)
+        .padding(.vertical, 13)
         .frame(maxWidth: 340, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .animation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.38), value: CopyKey(title: toast.title, message: toast.message))
+        .animation(.easeInOut(duration: 0.22), value: toast.progress)
     }
 
-    private var controls: some View {
-        HStack(spacing: 8) {
+    /// Actions read as text links rather than buttons: no chrome to compete
+    /// with the tone tint, separated by a dot when there is more than one.
+    private var actionsRow: some View {
+        HStack(spacing: ZenSpacing.xSmall) {
             ForEach(Array(toast.actions.enumerated()), id: \.element.id) { index, action in
-                ZenToastActionButton(
-                    label: action.label,
-                    // The last action is Ding's filled primary; any before it are quiet text buttons.
-                    isPrimary: index == toast.actions.count - 1,
-                    fill: action.variant == .destructive ? .zenCritical : .zenTextPrimary
-                ) {
+                if index > 0 {
+                    Text(verbatim: "·")
+                        .font(.zenBody)
+                        .foregroundStyle(Color.zenTextMuted)
+                        .accessibilityHidden(true)
+                }
+
+                ZenToastActionLink(label: action.label, tint: actionColor(for: action.variant)) {
                     playHaptic(.impact(.light))
                     onAction(action)
                 }
             }
-
-            if showsClose {
-                ZenToastCloseButton {
-                    playHaptic(.impact(.light))
-                    onDismiss()
-                }
-            }
         }
-        .fixedSize()
+        .padding(.top, ZenSpacing.xSmall)
     }
 
-    @ViewBuilder
-    private var progressBar: some View {
-        if let progress = toast.progress {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Color.zenTextPrimary.opacity(0.14)
-                    tintColor.frame(width: proxy.size.width * min(max(progress, 0), 1))
-                }
-            }
-            .frame(height: 3)
-            .opacity(Double(morph))
-            .animation(.timingCurve(0.2, 0, 0, 1, duration: 0.3), value: progress)
-            .accessibilityValue(Text("\(Int((min(max(progress, 0), 1) * 100).rounded())) percent"))
+    /// The emphasised variants keep the tone tint; the quiet ones step back to
+    /// muted text so a secondary action never outweighs the primary one.
+    private func actionColor(for variant: ZenButtonVariant) -> Color {
+        switch variant {
+        case .default, .glassProminent:
+            return tintColor
+        case .destructive:
+            return .zenCritical
+        case .plain, .glass, .outline, .secondary, .ghost, .link:
+            return .zenTextMuted
         }
     }
 
@@ -667,9 +668,7 @@ private struct ZenToastCard: View {
 
     private var tintColor: Color {
         switch toast.tone {
-        case .default, .loading:
-            return .zenTextPrimary
-        case .info:
+        case .default, .loading, .info:
             return .zenPrimary
         case .success:
             return .zenSuccess
@@ -680,8 +679,84 @@ private struct ZenToastCard: View {
         }
     }
 
-    private var ringColor: Color {
-        Color.zenTextPrimary.opacity(colorScheme == .dark ? 0.1 : 0.08)
+    /// Tone-carrying toasts colour the title too; the neutral ones stay plain.
+    private var titleColor: Color {
+        switch toast.tone {
+        case .default, .loading:
+            return .zenTextPrimary
+        case .success, .error, .warning, .info:
+            return tintColor
+        }
+    }
+
+    private var cardBackground: some View {
+        ZStack {
+            Color.zenSurface
+            toneTint
+        }
+    }
+
+    /// A wash of the tone over the surface; success sits back further than the rest.
+    @ViewBuilder
+    private var toneTint: some View {
+        switch toast.tone {
+        case .default, .loading:
+            EmptyView()
+        case .success:
+            Color.zenSuccessTint.opacity(0.2)
+        case .error:
+            Color.zenCriticalTint.opacity(0.5)
+        case .warning:
+            Color.zenWarningTint.opacity(0.5)
+        case .info:
+            Color.zenInfoTint.opacity(0.5)
+        }
+    }
+
+    /// Neutral toasts get a full hairline, tone-carrying ones a faint tinted ring, both rounded
+    /// to whole device pixels: a literal 0.5pt line is 1.5px at @3x and renders ragged.
+    private var borderWidth: CGFloat {
+        let scale = displayScale > 0 ? displayScale : 1
+        let requested: CGFloat
+        switch toast.tone {
+        case .default, .loading:
+            requested = 1
+        case .success, .error, .warning, .info:
+            requested = 0.5
+        }
+        return max(1, (requested * scale).rounded()) / scale
+    }
+
+    private var borderColor: Color {
+        let colors = ZenTheme.current.resolvedColors
+
+        switch toast.tone {
+        case .default, .loading:
+            return colors.borderSubtle.color
+        case .success:
+            return colors.success.color
+        case .warning:
+            return colors.warning.color
+        case .error:
+            return colors.critical.color
+        case .info:
+            return colors.primary.color
+        }
+    }
+
+    private var subtleColor: Color {
+        let colors = ZenTheme.current.resolvedColors
+
+        switch toast.tone {
+        case .default, .loading, .info:
+            return colors.primarySubtle.color
+        case .success:
+            return colors.successSubtle.color
+        case .warning:
+            return colors.warningSubtle.color
+        case .error:
+            return colors.criticalSubtle.color
+        }
     }
 }
 
@@ -703,11 +778,30 @@ private struct CopyKey: Hashable {
     let message: String?
 }
 
-/// Capsule while one line tall, a 22pt rounded rect once the copy wraps.
-private struct ZenToastPillShape: Shape {
+/// The icon circle while closed; its corners ease down to the theme's card radius as it opens.
+private struct ZenToastPillShape: InsettableShape {
+    var progress: CGFloat
+    let openRadius: CGFloat
+    var inset: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
     func path(in rect: CGRect) -> Path {
-        RoundedRectangle(cornerRadius: min(rect.height / 2, ZenToastCard.side / 2), style: .continuous)
-            .path(in: rect)
+        let t = min(max(progress, 0), 1)
+        let circleRadius = ZenToastCard.side / 2
+        let radius = circleRadius + (openRadius - circleRadius) * t
+        let insetRect = rect.insetBy(dx: inset, dy: inset)
+        return RoundedRectangle(cornerRadius: max(0, min(insetRect.height / 2, radius - inset)), style: .continuous)
+            .path(in: insetRect)
+    }
+
+    func inset(by amount: CGFloat) -> ZenToastPillShape {
+        var shape = self
+        shape.inset += amount
+        return shape
     }
 }
 
@@ -952,12 +1046,10 @@ private struct ZenToastGlyphPath: Shape {
     }
 }
 
-/// Ding's buttons: the primary is a filled 30pt capsule in the text colour, a secondary is
-/// the same capsule left bare with dimmed text.
-private struct ZenToastActionButton: View {
+/// A text link with no chrome, dimmed while pressed.
+private struct ZenToastActionLink: View {
     let label: String
-    let isPrimary: Bool
-    let fill: Color
+    let tint: Color
     let action: () -> Void
 
     @State private var isPointerOver = false
@@ -965,23 +1057,44 @@ private struct ZenToastActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.zen(.body2, weight: .semibold))
-                .foregroundStyle(isPrimary ? Color.zenSurface : Color.zenTextPrimary.opacity(isPointerOver ? 1 : 0.65))
-                .padding(.horizontal, isPrimary ? 14 : 10)
-                .frame(height: 30)
-                .background(Capsule().fill(background))
-                .contentShape(Capsule())
+                .font(.zen(.body, weight: .medium))
+                .underline(isPointerOver)
+                .foregroundStyle(tint)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(ZenToastPressStyle())
+        .buttonStyle(ZenToastActionLinkStyle())
         .onHover { isPointerOver = $0 }
         .accessibilityIdentifier(ZenAccessibilityID.Toast.actionButton)
     }
+}
 
-    private var background: Color {
-        if isPrimary {
-            return isPointerOver ? fill.opacity(0.82) : fill
+private struct ZenToastActionLinkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+private struct ZenToastProgressBar: View {
+    let progress: Double
+    let tintColor: Color
+    let subtleColor: Color
+
+    var body: some View {
+        let cornerRadius = ZenTheme.current.resolvedFullyRoundedCornerRadius(for: 5)
+
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(subtleColor)
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(tintColor)
+                    .frame(width: proxy.size.width * min(max(progress, 0), 1))
+            }
         }
-        return isPointerOver ? Color.zenTextPrimary.opacity(0.1) : .clear
+        .frame(height: 5)
+        .accessibilityValue(Text("\(Int((min(max(progress, 0), 1) * 100).rounded())) percent"))
     }
 }
 
