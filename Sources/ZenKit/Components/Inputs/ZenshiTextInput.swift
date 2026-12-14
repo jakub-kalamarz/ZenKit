@@ -1,16 +1,16 @@
 import SwiftUI
 
-public enum ZenTextInputKind {
+public enum ZenTextInputKind: Equatable, Sendable {
     case plain
     case secure
 }
 
-public enum ZenTextInputAxis {
+public enum ZenTextInputAxis: Equatable, Sendable {
     case horizontal
     case vertical(ClosedRange<Int>)
 }
 
-public enum ZenTextInputKeyboardType: Sendable {
+public enum ZenTextInputKeyboardType: Equatable, Sendable {
     case `default`
     case decimalPad
     case numberPad
@@ -18,27 +18,38 @@ public enum ZenTextInputKeyboardType: Sendable {
     case emailAddress
 }
 
-public enum ZenControlState {
+public enum ZenTextInputClearMode: Equatable, Sendable {
+    case never
+    case whileEditing
+    case always
+}
+
+public enum ZenControlState: Equatable, Sendable {
     case normal
     case focused
     case invalid
     case disabled
 }
 
-public struct ZenTextInput: View {
-    @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
-    @Binding private var text: String
-    @FocusState private var isFocused: Bool
-    @State private var shakeCount = 0
+public struct ZenTextInput<Leading: View, Trailing: View>: View {
+    @Environment(\.zenFieldControlState) private var fieldControlState
     @Environment(\.zenHapticsOverride) private var hapticsOverride
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Binding private var text: String
+    @FocusState private var isFocused: Bool
+    @State private var isSecureRevealed = false
+    @State private var shakeCount = 0
 
     private let prompt: LocalizedStringKey
     private let leadingIcon: ZenIconSource?
     private let trailingIcon: ZenIconSource?
+    private let leadingContent: Leading?
+    private let trailingContent: Trailing?
     private let kind: ZenTextInputKind
+    private let allowsSecureReveal: Bool
+    private let clearButtonMode: ZenTextInputClearMode
     private let axis: ZenTextInputAxis
-    private let state: ZenControlState
+    private let explicitState: ZenControlState?
     private let message: LocalizedStringKey?
     private let submitLabel: SubmitLabel
     private let keyboardType: ZenTextInputKeyboardType
@@ -50,27 +61,31 @@ public struct ZenTextInput: View {
     public init(
         text: Binding<String>,
         prompt: LocalizedStringKey,
-        leadingIcon: ZenIconSource? = nil,
-        trailingIcon: ZenIconSource? = nil,
-        leadingIconAsset: String? = nil,
-        trailingIconAsset: String? = nil,
         kind: ZenTextInputKind = .plain,
+        allowsSecureReveal: Bool = true,
+        clearButtonMode: ZenTextInputClearMode = .never,
         axis: ZenTextInputAxis = .horizontal,
-        state: ZenControlState = .normal,
+        state: ZenControlState? = nil,
         message: LocalizedStringKey? = nil,
         submitLabel: SubmitLabel = .done,
         keyboardType: ZenTextInputKeyboardType = .default,
         accessibilityIdentifier: String? = nil,
-        isFocused: FocusState<Bool>.Binding? = nil
+        isFocused: FocusState<Bool>.Binding? = nil,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         _text = text
         self.externalFocus = isFocused
         self.prompt = prompt
-        self.leadingIcon = leadingIcon ?? leadingIconAsset.map { .asset($0, renderingMode: .template) }
-        self.trailingIcon = trailingIcon ?? trailingIconAsset.map { .asset($0, renderingMode: .template) }
+        self.leadingIcon = nil
+        self.trailingIcon = nil
+        self.leadingContent = leading()
+        self.trailingContent = trailing()
         self.kind = kind
+        self.allowsSecureReveal = allowsSecureReveal
+        self.clearButtonMode = clearButtonMode
         self.axis = axis
-        self.state = state
+        self.explicitState = state
         self.message = message
         self.submitLabel = submitLabel
         self.keyboardType = keyboardType
@@ -78,79 +93,136 @@ public struct ZenTextInput: View {
     }
 
     public var body: some View {
-        #if DEBUG
-        #endif
         let theme = ZenTheme.current
-        let cornerRadius = theme.resolvedCornerRadius(for: .nestedControl, parentRadius: parentCornerRadius)
         let controlStyle = ZenControlSurfaceStyle.field(theme: theme)
+        let resolvedState = explicitState ?? fieldControlState ?? .normal
+        let showsClear = shouldShowClearButton(state: resolvedState)
 
         VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
-            HStack(spacing: ZenSpacing.small) {
+            HStack(alignment: isMultiline ? .top : .center, spacing: ZenSpacing.small) {
                 if let leadingIcon {
                     ZenIcon(source: leadingIcon, size: 15)
                         .font(.zenBody)
-                        .foregroundStyle(Color.zenTextMuted)
+                        .foregroundStyle(iconColor(state: resolvedState))
                         .frame(width: 16, height: 16)
+                        .padding(.top, isMultiline ? 2 : 0)
+                } else if let leadingContent {
+                    leadingContent
+                        .font(.zenBody2)
+                        .foregroundStyle(Color.zenTextMuted)
+                        .padding(.top, isMultiline ? 2 : 0)
                 }
 
                 field
                     .font(.zenIntro)
                     .foregroundStyle(Color.zenTextPrimary)
                     .textFieldStyle(.plain)
-                    .disabled(state == .disabled)
+                    .disabled(resolvedState == .disabled)
                     .modifier(ZenTextInputFocus(external: externalFocus, internal: $isFocused))
+
+                if showsClear {
+                    Button {
+                        text = ""
+                    } label: {
+                        ZenIcon(icon: .xmarkCircleFill, size: 15)
+                            .foregroundStyle(Color.zenTextMuted)
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear")
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+
+                if kind == .secure && allowsSecureReveal && resolvedState != .disabled {
+                    Button {
+                        isSecureRevealed.toggle()
+                    } label: {
+                        ZenIcon(icon: isSecureRevealed ? .eyeSlash : .eye, size: 15)
+                            .foregroundStyle(Color.zenTextMuted)
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(isSecureRevealed ? "Hide password" : "Show password")
+                }
 
                 if let trailingIcon {
                     ZenIcon(source: trailingIcon, size: 15)
                         .font(.zenBody)
+                        .foregroundStyle(iconColor(state: resolvedState))
+                        .padding(.top, isMultiline ? 2 : 0)
+                } else if let trailingContent {
+                    trailingContent
+                        .font(.zenBody2)
                         .foregroundStyle(Color.zenTextMuted)
+                        .padding(.top, isMultiline ? 2 : 0)
                 }
             }
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: showsClear)
             .padding(.vertical, theme.resolvedMetrics.fieldVerticalPadding)
             .padding(.horizontal, 12)
-            .frame(
-                maxWidth: .infinity,
-                minHeight: minControlHeight(theme: theme),
-                maxHeight: maxControlHeight(theme: theme),
-                alignment: .leading
-            )
-            .background(controlStyle.backgroundColor)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(borderColor(controlStyle: controlStyle), lineWidth: controlStyle.borderWidth)
-            )
-            .zenControlSurfaceShadow()
-            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .onTapGesture {
-                if state != .disabled {
-                    if let externalFocus {
-                        externalFocus.wrappedValue = true
-                    } else {
-                        isFocused = true
-                    }
-                }
+            .zenInputChrome(
+                style: controlStyle,
+                state: resolvedState,
+                isFocused: hasFocus,
+                isInsideField: fieldControlState != nil && explicitState == nil
+            ) {
+                focusField()
             }
-            .animation(.easeOut(duration: 0.2), value: text)
-            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: hasFocus)
-            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: state)
-            .opacity(state == .disabled ? 0.6 : 1)
             .zenShake(trigger: shakeCount)
 
             if let message {
                 Text(message)
                     .font(.zenGroup)
-                    .foregroundStyle(state == .invalid ? Color.zenCritical : Color.zenTextMuted)
+                    .foregroundStyle(resolvedState == .invalid ? Color.zenCritical : Color.zenTextMuted)
                     .transition(.opacity.combined(with: .offset(y: -4)))
             }
         }
         .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: message != nil)
-        .onChange(of: state) { _, newState in
+        .onChange(of: resolvedState) { _, newState in
             if newState == .invalid {
                 shakeCount += 1
                 ZenHapticEngine.perform(.validationError, haptics: hapticsOverride)
             }
         }
+    }
+
+    private func focusField() {
+        if let externalFocus {
+            externalFocus.wrappedValue = true
+        } else {
+            isFocused = true
+        }
+    }
+
+    private var isMultiline: Bool {
+        if case .vertical = axis {
+            return true
+        }
+        return false
+    }
+
+    private func shouldShowClearButton(state: ZenControlState) -> Bool {
+        guard state != .disabled, !text.isEmpty else { return false }
+        switch clearButtonMode {
+        case .never:
+            return false
+        case .whileEditing:
+            return hasFocus
+        case .always:
+            return true
+        }
+    }
+
+    private func iconColor(state: ZenControlState) -> Color {
+        if state == .invalid {
+            return .zenCritical
+        }
+        if hasFocus || state == .focused {
+            return .zenTextPrimary
+        }
+        return .zenTextMuted
     }
 
     @ViewBuilder
@@ -159,9 +231,17 @@ public struct ZenTextInput: View {
         case .plain:
             plainField
         case .secure:
-            SecureField(text: $text, prompt: promptText) { Text(prompt) }
-                .submitLabel(submitLabel)
-                .zenAccessibilityIdentifierIfPresent(accessibilityIdentifier)
+            if isSecureRevealed {
+                TextField(text: $text, prompt: promptText) { Text(prompt) }
+                    .submitLabel(submitLabel)
+                    .zenSecureInputBehavior()
+                    .zenAccessibilityIdentifierIfPresent(accessibilityIdentifier)
+            } else {
+                SecureField(text: $text, prompt: promptText) { Text(prompt) }
+                    .submitLabel(submitLabel)
+                    .zenSecureInputBehavior()
+                    .zenAccessibilityIdentifierIfPresent(accessibilityIdentifier)
+            }
         }
     }
 
@@ -193,45 +273,113 @@ public struct ZenTextInput: View {
     }
 
     private var hasFocus: Bool { externalFocus?.wrappedValue ?? isFocused }
+}
 
-    private func minControlHeight(theme: ZenTheme) -> CGFloat {
-        theme.resolvedMetrics.controlHeight
+extension ZenTextInput where Leading == EmptyView, Trailing == EmptyView {
+    public init(
+        text: Binding<String>,
+        prompt: LocalizedStringKey,
+        leadingIcon: ZenIconSource? = nil,
+        trailingIcon: ZenIconSource? = nil,
+        leadingIconAsset: String? = nil,
+        trailingIconAsset: String? = nil,
+        kind: ZenTextInputKind = .plain,
+        allowsSecureReveal: Bool = true,
+        clearButtonMode: ZenTextInputClearMode = .never,
+        axis: ZenTextInputAxis = .horizontal,
+        state: ZenControlState? = nil,
+        message: LocalizedStringKey? = nil,
+        submitLabel: SubmitLabel = .done,
+        keyboardType: ZenTextInputKeyboardType = .default,
+        accessibilityIdentifier: String? = nil,
+        isFocused: FocusState<Bool>.Binding? = nil
+    ) {
+        _text = text
+        self.externalFocus = isFocused
+        self.prompt = prompt
+        self.leadingIcon = leadingIcon ?? leadingIconAsset.map { .asset($0, renderingMode: .template) }
+        self.trailingIcon = trailingIcon ?? trailingIconAsset.map { .asset($0, renderingMode: .template) }
+        self.leadingContent = nil
+        self.trailingContent = nil
+        self.kind = kind
+        self.allowsSecureReveal = allowsSecureReveal
+        self.clearButtonMode = clearButtonMode
+        self.axis = axis
+        self.explicitState = state
+        self.message = message
+        self.submitLabel = submitLabel
+        self.keyboardType = keyboardType
+        self.accessibilityIdentifier = accessibilityIdentifier
     }
+}
 
-    private func maxControlHeight(theme: ZenTheme) -> CGFloat? {
-        switch axis {
-        case .horizontal:
-            return theme.resolvedMetrics.controlHeight
-        case .vertical:
-            return nil
-        }
+extension ZenTextInput where Leading == EmptyView {
+    public init(
+        text: Binding<String>,
+        prompt: LocalizedStringKey,
+        kind: ZenTextInputKind = .plain,
+        allowsSecureReveal: Bool = true,
+        clearButtonMode: ZenTextInputClearMode = .never,
+        axis: ZenTextInputAxis = .horizontal,
+        state: ZenControlState? = nil,
+        message: LocalizedStringKey? = nil,
+        submitLabel: SubmitLabel = .done,
+        keyboardType: ZenTextInputKeyboardType = .default,
+        accessibilityIdentifier: String? = nil,
+        isFocused: FocusState<Bool>.Binding? = nil,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        _text = text
+        self.externalFocus = isFocused
+        self.prompt = prompt
+        self.leadingIcon = nil
+        self.trailingIcon = nil
+        self.leadingContent = nil
+        self.trailingContent = trailing()
+        self.kind = kind
+        self.allowsSecureReveal = allowsSecureReveal
+        self.clearButtonMode = clearButtonMode
+        self.axis = axis
+        self.explicitState = state
+        self.message = message
+        self.submitLabel = submitLabel
+        self.keyboardType = keyboardType
+        self.accessibilityIdentifier = accessibilityIdentifier
     }
+}
 
-    private func borderColor(controlStyle: ZenControlSurfaceStyle) -> Color {
-        let colors = ZenTheme.current.resolvedColors
-
-        if state == .invalid {
-            return colors.criticalBorder.color
-        }
-
-        if state == .disabled {
-            return .zenBorder
-        }
-
-        if hasFocus || state == .focused {
-            return colors.focusRing.color
-        }
-
-        switch state {
-        case .normal:
-            return controlStyle.borderColor
-        case .focused:
-            return colors.focusRing.color
-        case .invalid:
-            return colors.criticalBorder.color
-        case .disabled:
-            return controlStyle.borderColor
-        }
+extension ZenTextInput where Trailing == EmptyView {
+    public init(
+        text: Binding<String>,
+        prompt: LocalizedStringKey,
+        kind: ZenTextInputKind = .plain,
+        allowsSecureReveal: Bool = true,
+        clearButtonMode: ZenTextInputClearMode = .never,
+        axis: ZenTextInputAxis = .horizontal,
+        state: ZenControlState? = nil,
+        message: LocalizedStringKey? = nil,
+        submitLabel: SubmitLabel = .done,
+        keyboardType: ZenTextInputKeyboardType = .default,
+        accessibilityIdentifier: String? = nil,
+        isFocused: FocusState<Bool>.Binding? = nil,
+        @ViewBuilder leading: () -> Leading
+    ) {
+        _text = text
+        self.externalFocus = isFocused
+        self.prompt = prompt
+        self.leadingIcon = nil
+        self.trailingIcon = nil
+        self.leadingContent = leading()
+        self.trailingContent = nil
+        self.kind = kind
+        self.allowsSecureReveal = allowsSecureReveal
+        self.clearButtonMode = clearButtonMode
+        self.axis = axis
+        self.explicitState = state
+        self.message = message
+        self.submitLabel = submitLabel
+        self.keyboardType = keyboardType
+        self.accessibilityIdentifier = accessibilityIdentifier
     }
 }
 
@@ -261,10 +409,29 @@ private extension View {
             case .numberPad:
                 self.keyboardType(.numberPad)
             case .url:
-                self.keyboardType(.URL)
+                self
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .textContentType(.URL)
             case .emailAddress:
-                self.keyboardType(.emailAddress)
+                self
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled(true)
+                    .textContentType(.emailAddress)
             }
+        #else
+            self
+        #endif
+    }
+
+    @ViewBuilder
+    func zenSecureInputBehavior() -> some View {
+        #if os(iOS)
+            self
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled(true)
         #else
             self
         #endif
@@ -282,15 +449,45 @@ private extension View {
 
 #Preview {
     struct TextInputPreview: View {
+        @State private var email = "alex@example.com"
+        @State private var password = "secret-password"
+        @State private var amount = ""
         @State private var multilineText = ""
 
         var body: some View {
             VStack(spacing: ZenSpacing.medium) {
-                ZenTextInput(text: .constant("alex@example.com"), prompt: "Email", leadingIcon: .hugeIcon(.envelope))
-                ZenTextInput(text: .constant(""), prompt: "name@email.com", leadingIcon: .hugeIcon(.envelope), keyboardType: .emailAddress)
-                ZenTextInput(text: .constant(""), prompt: "Password", leadingIcon: .hugeIcon(.lock), kind: .secure, state: .focused)
-                ZenTextInput(text: .constant(""), prompt: "Email", leadingIcon: .hugeIcon(.envelope), state: .invalid, message: "Enter a valid email.")
-                ZenTextInput(text: $multilineText, prompt: "Type a message...", axis: .vertical(1...6))
+                ZenTextInput(
+                    text: $email,
+                    prompt: "Email",
+                    leadingIcon: .hugeIcon(.envelope),
+                    clearButtonMode: .always,
+                    keyboardType: .emailAddress
+                )
+                ZenTextInput(
+                    text: $password,
+                    prompt: "Password",
+                    leadingIcon: .hugeIcon(.lock),
+                    kind: .secure,
+                    state: .focused
+                )
+                ZenTextInput(text: $amount, prompt: "0.00", keyboardType: .decimalPad) {
+                    Text("$")
+                } trailing: {
+                    Text("USD")
+                }
+                ZenTextInput(
+                    text: .constant(""),
+                    prompt: "Email",
+                    leadingIcon: .hugeIcon(.envelope),
+                    state: .invalid,
+                    message: "Enter a valid email."
+                )
+                ZenTextInput(
+                    text: $multilineText,
+                    prompt: "Type a message...",
+                    leadingIcon: .hugeIcon(.envelope),
+                    axis: .vertical(2...6)
+                )
             }
             .padding()
             .background(Color.zenBackground)

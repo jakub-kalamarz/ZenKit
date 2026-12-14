@@ -1,7 +1,6 @@
 import SwiftUI
 
 public struct ZenSearchBar: View {
-    @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
     @FocusState private var isFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -16,16 +15,13 @@ public struct ZenSearchBar: View {
     }
 
     public var body: some View {
-        #if DEBUG
-        #endif
         let theme = ZenTheme.current
-        let cornerRadius = theme.resolvedCornerRadius(for: .nestedControl, parentRadius: parentCornerRadius)
         let controlStyle = ZenControlSurfaceStyle.searchField(theme: theme)
 
         HStack(spacing: ZenSpacing.small) {
             ZenIcon(icon: .magnifyingglass, size: 15)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Color.zenTextMuted)
+                .foregroundStyle(isFocused ? Color.zenTextPrimary : Color.zenTextMuted)
 
             TextField(prompt, text: $text)
                 .font(.zenBody2)
@@ -40,26 +36,22 @@ public struct ZenSearchBar: View {
                 } label: {
                     ZenIcon(icon: .xmarkCircleFill, size: 15)
                         .foregroundStyle(Color.zenTextMuted)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Clear")
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
         }
         .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: text.isEmpty)
-        .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: isFocused)
         .padding(.vertical, 8)
         .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: theme.resolvedMetrics.controlHeight)
-        .background(controlStyle.backgroundColor)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(borderColor(theme: theme, controlStyle: controlStyle), lineWidth: borderWidth(controlStyle: controlStyle))
-        )
-        .zenControlSurfaceShadow()
-        .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .onTapGesture {
+        .zenInputChrome(
+            style: controlStyle,
+            state: .normal,
+            isFocused: isFocused
+        ) {
             isFocused = true
         }
         .onAppear {
@@ -67,17 +59,6 @@ public struct ZenSearchBar: View {
                 isFocused = true
             }
         }
-    }
-
-    private func borderWidth(controlStyle: ZenControlSurfaceStyle) -> CGFloat {
-        isFocused ? 1 : controlStyle.borderWidth
-    }
-
-    private func borderColor(theme: ZenTheme, controlStyle: ZenControlSurfaceStyle) -> Color {
-        if isFocused {
-            return theme.resolvedColors.focusRing.color
-        }
-        return controlStyle.borderColor
     }
 }
 

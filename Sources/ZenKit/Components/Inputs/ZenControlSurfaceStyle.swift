@@ -67,3 +67,95 @@ struct ZenConditionalControlShadow: ViewModifier {
         )
     }
 }
+
+private struct ZenFieldControlStateKey: EnvironmentKey {
+    static let defaultValue: ZenControlState? = nil
+}
+
+extension EnvironmentValues {
+    var zenFieldControlState: ZenControlState? {
+        get { self[ZenFieldControlStateKey.self] }
+        set { self[ZenFieldControlStateKey.self] = newValue }
+    }
+}
+
+struct ZenInputChrome: ViewModifier {
+    @Environment(\.zenContainerCornerRadius) private var parentCornerRadius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let controlStyle: ZenControlSurfaceStyle
+    let state: ZenControlState
+    let isFocused: Bool
+    let isInsideField: Bool
+    let onTap: () -> Void
+
+    func body(content: Content) -> some View {
+        let theme = ZenTheme.current
+        let cornerRadius = theme.resolvedCornerRadius(for: .nestedControl, parentRadius: parentCornerRadius)
+
+        content
+            .frame(maxWidth: .infinity, minHeight: theme.resolvedMetrics.controlHeight, alignment: .leading)
+            .background(controlStyle.backgroundColor)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(borderColor(theme: theme), lineWidth: borderWidth)
+            )
+            .zenControlSurfaceShadow()
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .onTapGesture {
+                if state != .disabled {
+                    onTap()
+                }
+            }
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: isFocused)
+            .animation(ZenMotionPolicy.animation(.zenQuick, reduceMotion: reduceMotion), value: state)
+            .opacity(state == .disabled && !isInsideField ? 0.6 : 1)
+    }
+
+    private var borderWidth: CGFloat {
+        switch state {
+        case .invalid, .focused:
+            return 1.5
+        case .disabled:
+            return controlStyle.borderWidth
+        case .normal:
+            return isFocused ? 1.5 : controlStyle.borderWidth
+        }
+    }
+
+    private func borderColor(theme: ZenTheme) -> Color {
+        let colors = theme.resolvedColors
+
+        switch state {
+        case .invalid:
+            return colors.criticalBorder.color
+        case .disabled:
+            return .zenBorder
+        case .focused:
+            return colors.focusRing.color
+        case .normal:
+            return isFocused ? colors.focusRing.color : controlStyle.borderColor
+        }
+    }
+}
+
+extension View {
+    func zenInputChrome(
+        style: ZenControlSurfaceStyle,
+        state: ZenControlState,
+        isFocused: Bool,
+        isInsideField: Bool = false,
+        onTap: @escaping () -> Void
+    ) -> some View {
+        modifier(
+            ZenInputChrome(
+                controlStyle: style,
+                state: state,
+                isFocused: isFocused,
+                isInsideField: isInsideField,
+                onTap: onTap
+            )
+        )
+    }
+}

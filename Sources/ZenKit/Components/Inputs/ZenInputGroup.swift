@@ -2,16 +2,15 @@ import SwiftUI
 
 public struct ZenInputGroup<Leading: View, Trailing: View>: View {
     @Binding private var text: String
-    private let placeholder: String
-    private let label: String?
+    private let placeholder: LocalizedStringKey
+    private let label: LocalizedStringKey?
     private let leading: Leading?
     private let trailing: Trailing?
-    @FocusState private var isFocused: Bool
 
     public init(
         text: Binding<String>,
-        placeholder: String = "",
-        label: String? = nil,
+        placeholder: LocalizedStringKey = "",
+        label: LocalizedStringKey? = nil,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder trailing: () -> Trailing
     ) {
@@ -23,47 +22,19 @@ public struct ZenInputGroup<Leading: View, Trailing: View>: View {
     }
 
     public var body: some View {
-        #if DEBUG
-        #endif
         VStack(alignment: .leading, spacing: ZenSpacing.xSmall) {
             if let label {
-                ZenLabel(label)
+                ZenFieldLabel(label)
             }
 
-            HStack(spacing: 0) {
+            ZenTextInput(text: $text, prompt: placeholder) {
                 if let leading {
                     leading
-                        .font(.zenBody2)
-                        .foregroundStyle(Color.zenTextMuted)
-                        .padding(.leading, 12)
-                        .padding(.trailing, 4)
                 }
-
-                TextField(placeholder, text: $text)
-                    .font(.zenIntro)
-                    .foregroundStyle(Color.zenTextPrimary)
-                    .focused($isFocused)
-                    .padding(.horizontal, leading == nil ? 12 : 0)
-
+            } trailing: {
                 if let trailing {
                     trailing
-                        .font(.zenBody2)
-                        .foregroundStyle(Color.zenTextMuted)
-                        .padding(.trailing, 8)
-                        .padding(.leading, 4)
                 }
-            }
-            .frame(minHeight: ZenTheme.current.resolvedMetrics.controlHeight)
-            .background(Color.zenSurface)
-            .clipShape(RoundedRectangle(cornerRadius: ZenRadius.small, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: ZenRadius.small, style: .continuous)
-                    .strokeBorder(isFocused ? Color.zenPrimary : Color.zenBorderSubtle, lineWidth: isFocused ? 1.5 : 1)
-            )
-            .zenControlSurfaceShadow()
-            .contentShape(RoundedRectangle(cornerRadius: ZenRadius.small, style: .continuous))
-            .onTapGesture {
-                isFocused = true
             }
         }
     }
@@ -72,8 +43,8 @@ public struct ZenInputGroup<Leading: View, Trailing: View>: View {
 extension ZenInputGroup where Leading == EmptyView {
     public init(
         text: Binding<String>,
-        placeholder: String = "",
-        label: String? = nil,
+        placeholder: LocalizedStringKey = "",
+        label: LocalizedStringKey? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self._text = text
@@ -87,8 +58,8 @@ extension ZenInputGroup where Leading == EmptyView {
 extension ZenInputGroup where Trailing == EmptyView {
     public init(
         text: Binding<String>,
-        placeholder: String = "",
-        label: String? = nil,
+        placeholder: LocalizedStringKey = "",
+        label: LocalizedStringKey? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
         self._text = text

@@ -73,6 +73,7 @@ public struct ZenField<Content: View>: View {
             }
 
             content()
+                .environment(\.zenFieldControlState, state)
 
             if let message {
                 ZenFieldMessage(message, state: state)
