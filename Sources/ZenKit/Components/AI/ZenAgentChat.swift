@@ -71,8 +71,9 @@ public struct ZenAgentChat<Attachment: View>: View {
                     .safeAreaBar(edge: .bottom) {
                         composer
                     }
-                    // The soft edge let the transcript read through the glass composer.
-                    .scrollEdgeEffectStyle(.hard, for: .bottom)
+                    // No edge effect: the hard one painted an opaque band under the composer, and
+                    // the glass capsule keeps its own text legible over the transcript.
+                    .scrollEdgeEffectHidden(true, for: .bottom)
             }
         } else {
             ScrollViewReader { proxy in
